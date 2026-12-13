@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Java côté JVM : traducteur, erreurs, mémoire</title>
+<meta name="claude:search" content="Outil de révision Java orienté objet pour étudiants : clique une ligne de code et vois l’ordre donné à la JVM, ce qui se passe en mémoire et le piège à éviter. Inclut un décodeur des 5 exceptions fréquentes et un pont vers Python Tutor (Java Visualizer). Thème sombre façon IDE.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>/* Tailwind 3.4.17 compilé (utilitaires utilisés uniquement) */
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.static{position:static}.fixed{position:fixed}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.ml-auto{margin-left:auto}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.w-full{width:100%}.max-w-3xl{max-width:48rem}.max-w-6xl{max-width:72rem}.resize{resize:both}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.overflow-x-auto{overflow-x:auto}.rounded-lg{border-radius:.5rem}.border-b{border-bottom-width:1px}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-1{padding-bottom:.25rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.underline{text-decoration-line:underline}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}@media (min-width:768px){.md\:col-span-2{grid-column:span 2/span 2}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<style>
+:root{color-scheme:dark;--bg:#0f172a;--panel:#131d36;--line:#243049;--txt:#e2e8f0;--mute:#94a3b8;--blue:#3b82f6;--em:#10b981;--amb:#f59e0b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--txt);font-family:"IBM Plex Sans",system-ui,sans-serif;margin:0}
+.mono,pre,code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.ln{display:flex;gap:12px;padding:2px 10px;border-left:3px solid transparent;white-space:pre;font-size:13px;line-height:1.7}
+.ln .n{color:#475569;width:22px;text-align:right;flex:none;user-select:none}
+.ln.hot{cursor:pointer}.ln.hot:hover{background:#1b2a4a}
+.ln.sel{background:#16335a;border-left-color:var(--blue)}
+.k{color:#7dd3fc}.s{color:#6ee7b7}.c{color:#64748b}.nb{color:#fbbf24}.t{color:#c4b5fd}i{font-style:normal}
+.tab{padding:10px 16px;border-bottom:2px solid transparent;color:var(--mute);font-weight:600}
+.tab[aria-selected=true]{color:#fff;border-color:var(--em)}
+.tab:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn{background:var(--blue);color:#fff;border-radius:8px;padding:8px 14px;font-weight:600}
+.btn:hover{background:#2563eb}.btn.em{background:var(--em)}.btn.em:hover{background:#059669}
+.chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mute)}
+.chip[aria-pressed=true]{border-color:var(--em);color:#fff;background:#0b3b31}
+pre{margin:0;white-space:pre;overflow-x:auto;font-size:12.5px;line-height:1.6}
+.box{border-left:3px solid;padding:10px 14px;border-radius:0 8px 8px 0;background:#0f1a31}
+.mcols{display:grid;grid-template-columns:120px 1fr;gap:44px;position:relative;padding-right:40px}
+.mh{font-size:12px;color:var(--mute);margin-bottom:6px}
+.cell{display:flex;justify-content:space-between;gap:10px;padding:3px 8px;font-size:12px;border-top:1px solid var(--line)}
+.cell:first-child{border-top:0}
+.mbox,.mst{border:1px solid #334155;border-radius:8px;background:#0f1a31}
+.mbox{margin-bottom:12px}
+.mbox>.ti{padding:3px 8px;font-size:11px;color:var(--mute);border-bottom:1px solid var(--line)}
+.new{border-color:var(--em)!important;box-shadow:0 0 0 1px var(--em)}
+.chg{background:#0b3b31}
+.dot{width:8px;height:8px;border-radius:50%;background:#38bdf8;display:inline-block;align-self:center;flex:none}
+.arr{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+</style>
+</head>
+<body>
+<header class="border-b" style="border-color:var(--line)">
+  <div class="max-w-6xl mx-auto px-4 pt-4 flex flex-wrap items-end justify-between gap-2">
+    <h1 class="text-xl font-bold">Ce que ton code Java demande à la JVM</h1>
+    <nav class="flex overflow-x-auto" role="tablist" aria-label="Outils">
+      <button class="tab" role="tab" data-v="traducteur" aria-selected="true">Traducteur</button>
+      <button class="tab" role="tab" data-v="erreurs" aria-selected="false">Décodeur d’erreurs</button>
+      <button class="tab" role="tab" data-v="memoire" aria-selected="false">Visualiseur mémoire</button>
+      <button class="tab" role="tab" data-v="quiz" aria-selected="false">Entraînement</button>
+      <button class="tab" role="tab" data-v="fiche" aria-selected="false">Fiche examen</button>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 py-5">
+<!-- 1. TRADUCTEUR -->
+<section id="traducteur">
+  <div class="flex flex-wrap items-center gap-3 mb-3">
+    <label for="sel" class="text-sm" style="color:var(--mute)">Exemple</label>
+    <select id="sel" class="rounded-lg px-3 py-2 text-sm" style="background:var(--panel);border:1px solid var(--line)"></select>
+    <button id="cp" class="btn em text-sm ml-auto">Copier cet extrait pour le visualiser</button>
+  </div>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="panel py-2 overflow-x-auto"><div id="code" class="mono"></div></div>
+    <div class="space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="prev" class="btn text-sm">◀ Précédent</button>
+      <button id="next" class="btn text-sm">Suivant ▶</button>
+      <span class="text-sm" style="color:var(--mute)">ou les flèches ← → du clavier</span>
+    </div>
+    <div class="panel p-4 space-y-3" id="trad" aria-live="polite"></div>
+    <div class="panel p-4"><div class="font-bold mb-2">Mémoire à cette ligne</div><div id="mem"></div><p id="memnote" class="text-xs mt-3" style="color:var(--mute)"></p></div>
+  </div>
+  </div>
+  <p class="text-sm mt-3" style="color:var(--mute)">Clique une ligne surlignée, ou avance pas à pas avec Suivant : le schéma Stack/Heap se met à jour à chaque ligne. Le bouton copie une version autonome d’environ 20 lignes, sans Scanner, à coller dans Python Tutor.</p>
+</section>
+
+<!-- 2. ERREURS -->
+<section id="erreurs" hidden>
+  <div class="panel p-3 mb-3"><label for="trace" class="text-sm" style="color:var(--mute)">Colle ici ta stack trace pour l’analyser</label><textarea id="trace" rows="4" spellcheck="false" class="mono w-full rounded-lg p-3 text-xs mt-1" style="background:#0f1a31;border:1px solid var(--line);color:var(--txt)" placeholder="Exception in thread &quot;main&quot; java.lang.NullPointerException&#10;&#9;at app.Main.main(Main.java:14)"></textarea><div id="tres" class="text-sm mt-2"></div></div>
+  <input id="q" type="search" placeholder="Chercher une exception (ex. null, Scanner, cast…)" class="w-full rounded-lg px-3 py-2 mb-3 text-sm" style="background:var(--panel);border:1px solid var(--line)">
+  <div id="chips" class="flex flex-wrap gap-2 mb-4"></div>
+  <div id="err" class="panel p-4 space-y-4"></div>
+</section>
+
+<!-- 3. MEMOIRE -->
+<section id="memoire" hidden>
+  <div class="flex flex-wrap items-center gap-3 mb-3">
+    <label for="vsel" class="text-sm" style="color:var(--mute)">Programme</label>
+    <select id="vsel" class="rounded-lg px-3 py-2 text-sm" style="background:var(--panel);border:1px solid var(--line)"></select>
+    <a class="text-sm underline ml-auto" style="color:var(--mute)" href="https://pythontutor.com/java.html" target="_blank" rel="noopener">Pour exécuter ton vrai code Java : Python Tutor</a>
+  </div>
+  <div id="sandbox" hidden class="mb-3">
+    <textarea id="src" rows="8" spellcheck="false" class="mono w-full rounded-lg p-3 text-sm" style="background:var(--panel);border:1px solid var(--line);color:var(--txt)"></textarea>
+    <div class="flex flex-wrap gap-3 items-center mt-2"><button id="run" class="btn em text-sm">Exécuter</button><span class="text-xs" style="color:var(--mute)">Une instruction par ligne. Reconnu : <code>class A { int x; }</code>, <code>A a = new A(1);</code>, <code>A[] t = new A[3];</code>, <code>a.x = 5;</code>, <code>t[0] = a;</code>, <code>b = a;</code>, <code>int n = 4;</code>, <code>for (int i = 0; i &lt; 3; i++) t[i] = new A(i);</code>, <code>a.x = b.x + 1;</code></span></div>
+  </div>
+  <div class="flex flex-wrap items-center gap-2 mb-3">
+    <button id="vstart" class="btn text-sm">Début</button><button id="vprev" class="btn text-sm">◀ Précédent</button><button id="vnext" class="btn text-sm">Suivant ▶</button><button id="vplay" class="btn em text-sm">Lecture auto</button>
+    <span id="vpos" class="text-sm" style="color:var(--mute)"></span>
+  </div>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="panel py-2 overflow-x-auto"><div id="vcode" class="mono"></div></div>
+    <div class="space-y-3"><div class="box" style="border-color:var(--blue)" id="vcom" aria-live="polite"></div><div class="panel p-4"><div id="vmem"></div></div></div>
+  </div>
+</section>
+<!-- 4. ENTRAINEMENT -->
+<section id="fiche" hidden></section>
+<section id="quiz" hidden><div class="panel p-5 max-w-3xl" id="qbox"></div></section>
+</main>
+
+<script>
+/* ---------- Coloration syntaxique minimale ---------- */
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const RE = /("(?:[^"\\]|\\.)*")|(\/\/.*$)|\b(package|import|public|private|protected|abstract|class|interface|extends|implements|static|final|new|return|if|else|for|while|void|int|double|boolean|super|this|instanceof|null|true|false)\b|\b(\d+(?:\.\d+)?)\b|\b([A-Z]\w*)\b/g;
+const hl = s => esc(s).replace(RE,(m,a,b,c,d,e)=> a?`<i class="s">${m}</i>`: b?`<i class="c">${m}</i>`: c?`<i class="k">${m}</i>`: d?`<i class="nb">${m}</i>`: `<i class="t">${m}</i>`);
+
+/* ---------- Exemples : [code, ordre, mémoire, piège] ou simple chaîne ---------- */
+const EX = [
+{ titre:"1. Tableau polymorphique, split et Scanner",
+  lignes:[
+  "import java.util.Scanner;",
+  ["Scanner sc = new Scanner(System.in);","Crée un lecteur branché sur le clavier.","Un objet Scanner est alloué dans le Heap ; la variable sc (Stack) contient son adresse.","Ne crée pas un Scanner par lecture : un seul suffit, réutilisé partout."],
+  ["int n = sc.nextInt(); sc.nextLine();","Lis un entier, puis avale le retour à la ligne qui reste.","nextInt() lit « 3 » mais laisse « \\n » dans le tampon. Le nextLine() suivant le consomme.","Sans ce sc.nextLine(), le premier nextLine() réel renvoie une chaîne vide."],
+  ["Vol[] vols = new Vol[n];","Réserve n cases pouvant contenir des références vers des Vol.","Un tableau est créé dans le Heap avec n cases toutes à null. Aucun Vol n’existe encore.","Le tableau est vide d’objets. Appeler vols[0].getCode() ici donne une NullPointerException."],
+  "for (int i = 0; i < n; i++) {",
+  ["  String[] p = sc.nextLine().split(\";\");","Lis une ligne, puis coupe-la à chaque point-virgule.","Un nouveau tableau de String est créé dans le Heap : p[0], p[1]… sont des références vers de nouvelles chaînes.","« AF1; Paris » donne p[1] = \" Paris\" avec une espace. Pour un nombre, utilise .trim()."],
+  ["  if (p.length == 3)","Vérifie combien de morceaux la ligne contient.","Lecture de la longueur du tableau p. Aucun objet créé.","Utilise length (sans parenthèses) pour un tableau, length() pour une String."],
+  ["    vols[i] = new VolNational(p[0], p[1], Double.parseDouble(p[2].trim()));","Construis un VolNational et range son adresse dans la case i.","Le Heap reçoit un VolNational (le constructeur de Vol s’exécute d’abord). La case i passe de null à cette adresse. Le type déclaré est Vol, l’objet réel est VolNational.","parseDouble reçoit un texte, jamais une virgule décimale : « 12,5 » lève NumberFormatException."],
+  ["  else vols[i] = new VolInternational(p[0], p[1], Double.parseDouble(p[2].trim()), p[3]);","Même chose avec la sous-classe internationale.","Une autre case pointe vers un objet d’un autre type. Le tableau mélange donc plusieurs classes : c’est le polymorphisme.","Si p n’a que 3 morceaux, p[3] dépasse le tableau : ArrayIndexOutOfBoundsException."],
+  "}",
+  ["for (Vol v : vols) System.out.println(v);","Pour chaque case, affiche l’objet pointé.","v copie la référence de la case. println appelle toString() de la classe réelle de l’objet (liaison dynamique).","Si une case est restée null, println affiche « null » ; mais v.toString() lèverait une NullPointerException."]
+  ],
+  snippet:`class Vol {
+  protected String code;
+  Vol(String code) { this.code = code; }
+  double prix() { return 0; }
+  public String toString() { return code + " : " + prix(); }
+}
+class VolNational extends Vol {
+  VolNational(String c) { super(c); }
+  double prix() { return 100; }
+}
+class VolInternational extends Vol {
+  VolInternational(String c) { super(c); }
+  double prix() { return 400; }
+}
+public class Main {
+  public static void main(String[] args) {
+    String[] lignes = {"AF1;N", "TN2;I", "TN3;N"};
+    Vol[] vols = new Vol[3];
+    for (int i = 0; i < lignes.length; i++) {
+      String[] p = lignes[i].split(";");
+      if (p[1].equals("N")) vols[i] = new VolNational(p[0]);
+      else vols[i] = new VolInternational(p[0]);
+    }
+    for (Vol v : vols) System.out.println(v);
+  }
+}`},
+{ titre:"2. Héritage, super() et redéfinition",
+  lignes:[
+  "package modele;",
+  ["public abstract class Employe {","Déclare un modèle d’employé qu’on ne pourra jamais instancier directement.","Aucun objet créé. La JVM charge simplement la classe en mémoire.","new Employe(...) est refusé par le compilateur : seule une sous-classe concrète s’instancie."],
+  "  protected String nom;",
+  ["  public Employe(String nom) { this.nom = nom; }","Constructeur parent : range le nom dans l’objet en cours de construction.","this désigne l’objet en train d’être créé dans le Heap ; son champ nom reçoit la référence de la chaîne.","Écrire nom = nom sans this copie le paramètre sur lui-même, et le champ reste null."],
+  ["  public abstract double calculerSalaire();","Promets que chaque sous-classe saura calculer son salaire.","Aucune méthode à exécuter : c’est une obligation que la JVM vérifiera à l’exécution selon la vraie classe.","Une classe fille qui oublie cette méthode ne compile pas, sauf si elle est abstraite aussi."],
+  ["  public String toString() { return nom + \" : \" + calculerSalaire(); }","Fabrique le texte de l’objet. Il sera utilisé par println.","calculerSalaire() est résolu à l’exécution : c’est la version de la vraie classe de l’objet qui s’exécute.","Si tu écris toString sans public, la redéfinition est refusée : on ne peut pas réduire la visibilité."],
+  ["public class Manager extends Employe {","Manager est un Employe avec des capacités en plus.","Un objet Manager contiendra d’abord les champs de la partie Employe, puis ceux de Manager.","extends accepte une seule classe parente, mais implements accepte plusieurs interfaces."],
+  ["  public Manager(String nom, double prime) { super(nom); this.prime = prime; }","D’abord appelle le constructeur parent, puis range la prime.","L’objet est alloué dans le Heap. super(nom) remplit la partie parent, puis la prime est écrite.","super(...) doit être la toute première instruction du constructeur, sinon erreur de compilation."],
+  ["  public double calculerSalaire() { return 3000 + prime; }","Redéfinis le calcul : un Manager touche 3000 plus sa prime.","Une même signature dans la classe fille remplace la version parente pour les objets Manager.","Même nom mais paramètres différents = surcharge, pas redéfinition. @Override aide à t’en apercevoir."],
+  ["  public String toString() { return \"Manager \" + super.toString(); }","Réutilise le texte du parent et ajoute le mot Manager devant.","super.toString() exécute la version de Employe sur le même objet, sans en créer un nouveau.","Sans le préfixe super., la méthode s’appelle elle-même sans fin : StackOverflowError."]
+  ],
+  snippet:`abstract class Employe {
+  protected String nom;
+  Employe(String nom) { this.nom = nom; }
+  abstract double calculerSalaire();
+  public String toString() { return nom + " : " + calculerSalaire(); }
+}
+class Technicien extends Employe {
+  Technicien(String n) { super(n); }
+  double calculerSalaire() { return 2000; }
+}
+class Manager extends Employe {
+  private double prime;
+  Manager(String n, double prime) { super(n); this.prime = prime; }
+  double calculerSalaire() { return 3000 + prime; }
+  public String toString() { return "Manager " + super.toString(); }
+}
+public class Main {
+  public static void main(String[] args) {
+    Employe[] equipe = new Employe[2];
+    equipe[0] = new Technicien("Sami");
+    equipe[1] = new Manager("Lina", 500);
+    for (Employe e : equipe) System.out.println(e);
+  }
+}`},
+{ titre:"3. Composition, copie de références et instanceof",
+  lignes:[
+  ["Article[] catalogue = new Article[3];","Crée un catalogue de 3 cases.","Tableau de 3 références à null dans le Heap.","Les cases attendent des objets : il faut encore écrire catalogue[0] = new Article(...)."],
+  ["catalogue[0] = new Article(\"Stylo\", 1.5);","Construis un Article et place son adresse dans la case 0.","Le Heap reçoit un Article. La case 0 pointe vers lui.","Les indices commencent à 0 : la dernière case d’un tableau de 3 est catalogue[2]."],
+  ["catalogue[1] = new Perissable(\"Lait\", 2.0, 5);","Construis un Perissable (fille d’Article) dans la case 1.","Un Perissable est rangé dans une case de type Article : c’est permis car un Perissable est un Article.","Via catalogue[1], tu ne vois que les méthodes d’Article, sauf si tu fais un cast."],
+  ["Article[] panier = new Article[10];","Crée un panier vide de 10 cases.","Second tableau dans le Heap, 10 cases null, sans lien avec le catalogue.","Le panier contient des références, pas des articles. Aucun article n’est encore dedans."],
+  ["panier[nb] = catalogue[1];","Copie dans le panier l’adresse de l’article du catalogue.","Aucun nouvel objet. Deux cases (panier[nb] et catalogue[1]) pointent vers le même Article.","Ce n’est pas une copie : modifier le prix via le panier le modifie aussi dans le catalogue."],
+  ["nb++;","Avance le compteur vers la prochaine case libre.","Seule la variable nb change dans la Stack.","Oublier nb++ écrase l’article précédent. Dépasser 10 donne ArrayIndexOutOfBoundsException."],
+  ["for (int i = 0; i < nb; i++) {","Parcours uniquement les cases réellement remplies.","Chaque tour lit une case du panier.","Boucler jusqu’à panier.length atteint des cases null et déclenche NullPointerException."],
+  ["  if (panier[i] instanceof Perissable) {","Teste si l’objet pointé est réellement un Perissable.","La JVM consulte la vraie classe de l’objet dans le Heap, pas le type déclaré du tableau.","instanceof renvoie false sur null, donc il protège aussi contre NullPointerException."],
+  ["    Perissable p = (Perissable) panier[i];","Traite cet Article comme un Perissable pour accéder à ses méthodes.","Le cast copie la même adresse dans p, avec un type plus précis. L’objet ne change pas.","Un cast sans instanceof sur un simple Article lève ClassCastException."],
+  "  }",
+  "}"
+  ],
+  snippet:`class Article {
+  String nom; double prix;
+  Article(String nom, double prix) { this.nom = nom; this.prix = prix; }
+  public String toString() { return nom + " " + prix; }
+}
+class Perissable extends Article {
+  int jours;
+  Perissable(String n, double p, int jours) { super(n, p); this.jours = jours; }
+}
+public class Main {
+  public static void main(String[] args) {
+    Article[] catalogue = new Article[3];
+    catalogue[0] = new Article("Stylo", 1.5);
+    catalogue[1] = new Perissable("Lait", 2.0, 5);
+    Article[] panier = new Article[10];
+    int nb = 0;
+    panier[nb] = catalogue[1];
+    nb++;
+    for (int i = 0; i < nb; i++) {
+      if (panier[i] instanceof Perissable) {
+        Perissable p = (Perissable) panier[i];
+        System.out.println(p.nom + " expire dans " + p.jours + " jours");
+      }
+    }
+  }
+}`},
+{ titre:"4. Interface, static, final et packages",
+  lignes:[
+  "package modele;",
+  ["public interface Remisable {","Définis un contrat nommé Remisable, rangé dans le package modele.","Aucun objet. La JVM retient seulement la liste des méthodes exigées.","new Remisable() est interdit : une interface ne s’instancie jamais."],
+  "  double remise(double prix);",
+  "}",
+  ["public class Produit implements Remisable {","Produit signe le contrat Remisable.","Un Produit sera aussi un Remisable : une variable de type Remisable pourra pointer vers lui.","Si remise() manque dans Produit, ça ne compile pas, sauf si Produit est abstract."],
+  ["  private static int compteur = 0;","Crée une seule case partagée par tous les Produit, initialisée à 0.","Zone Static : créée au chargement de la classe, avant le premier new, une seule fois.","static se lit via la classe (Produit.compteur) et n’utilise jamais this."],
+  ["  private final int ref;","Chaque Produit aura son propre champ ref, affectable une seule fois.","Champ d’instance, stocké dans chaque objet du Heap. final impose une unique affectation.","Un final sans valeur doit être affecté dans le constructeur, sinon erreur de compilation."],
+  ["  public Produit() { ref = ++compteur; }","À la création, incrémente le compteur partagé puis range le résultat dans ref.","++compteur modifie la case static (0 devient 1). ref reçoit 1 dans l’objet du Heap.","Un constructeur n’a pas de type de retour : avec void devant, ce serait une méthode ordinaire."],
+  "  public double remise(double prix) { return prix * 0.9; }",
+  "}",
+  "package app;",
+  ["import modele.*;","Rends visibles dans app les classes du package modele.","Aucune mémoire : l’import est une aide d’écriture pour le compilateur, il ne copie rien.","Sans import (ou sans le nom complet modele.Produit), le compilateur répond cannot find symbol."],
+  ["Remisable r = new Produit();","Crée un Produit et garde son adresse dans une variable typée Remisable.","Un objet Produit dans le Heap. r (Stack) en contient l’adresse.","Via r, tu ne vois que remise(). Pour le reste, il faut un cast, après instanceof."]
+  ],
+  snippet:`interface Remisable { double remise(double prix); }
+class Produit implements Remisable {
+  private static int compteur = 0;
+  private final int ref;
+  Produit() { ref = ++compteur; }
+  public double remise(double prix) { return prix * 0.9; }
+  int getRef() { return ref; }
+}
+public class Main {
+  public static void main(String[] args) {
+    Remisable r = new Produit();
+    Remisable s = new Produit();
+    System.out.println(r.remise(100));
+    System.out.println(((Produit) s).getRef());
+  }
+}`},
+{ titre:"5. Héritage à trois niveaux, super et instanceof",
+  lignes:[
+  "public class Personne {",
+  "  protected String nom;",
+  ["  public Personne(String nom) { this.nom = nom; }","Constructeur du sommet de la chaîne : range le nom dans l’objet en construction.","Il s’exécute en premier pour un Manager : la partie Personne de l’objet est remplie avant les autres.","Si une classe parente n’a pas de constructeur sans argument, chaque fille doit appeler super(...) explicitement."],
+  "}",
+  ["public class Employe extends Personne {","Employe est une Personne avec un salaire de base en plus.","Un objet Employe contient les champs de Personne puis ceux d’Employe, côte à côte dans le même bloc du Heap.","extends n’accepte qu’une seule classe parente, mais la chaîne peut avoir autant de niveaux que voulu."],
+  ["  public Employe(String nom, double base) { super(nom); this.base = base; }","Passe le nom au parent, puis range la base.","super(nom) déclenche le constructeur de Personne. Au retour, la base est écrite dans l’objet.","super(...) doit être la première instruction. Sans lui, Java insère super() tout seul et échoue si ce constructeur n’existe pas."],
+  ["  public String toString() { return super.toString() + \" \" + base; }","Réutilise le texte du parent et y ajoute la base.","Pas de nouvel objet : super.toString() exécute la version parente sur le même objet.","Écrire toString() sans super. rappelle la méthode elle-même sans fin : StackOverflowError."],
+  "}",
+  ["public class Manager extends Employe {","Manager est un Employe, donc aussi une Personne.","Un Manager est accepté partout où l’on attend un Employe ou une Personne.","La relation est à sens unique : un Employe n’est pas forcément un Manager."],
+  ["  public Manager(String nom, double base, double prime) { super(nom, base); this.prime = prime; }","Passe nom et base au parent, puis range la prime.","Chaîne d’appels : Manager appelle Employe, qui appelle Personne. Les champs se remplissent du haut vers le bas.","Un Manager se construit avec 3 arguments : new Manager(nom, base) ne compile pas."],
+  "}",
+  ["Personne[] t = new Personne[2];","Crée un tableau de 2 cases pouvant pointer n’importe quelle Personne.","Tableau de 2 cases null dans le Heap. Aucune Personne n’existe encore.","t[0].toString() lève NullPointerException tant que la case est null."],
+  ["t[0] = new Manager(\"Lina\", 2000, 500);","Construis un Manager et range son adresse dans la case 0.","Le Heap reçoit un Manager complet : nom, base et prime. Le tableau, typé Personne, pointe vers lui.","Via t[0], tu ne vois que les méthodes de Personne tant que tu ne fais pas de cast."],
+  ["System.out.println(t[0]);","Affiche l’objet pointé par la case 0.","println appelle toString(). La JVM remonte depuis Manager jusqu’à Employe, la première version trouvée.","C’est la vraie classe de l’objet qui décide de la version, pas le type Personne du tableau."],
+  ["if (t[0] instanceof Employe) { Employe e = (Employe) t[0]; }","Teste que l’objet est bien un Employe, puis le traite comme tel.","Le cast copie la même adresse dans e. L’objet ne change pas, seule la vue sur lui est plus précise.","Sans le test, un simple Personne provoquerait ClassCastException."]
+  ],
+  snippet:`class Personne {
+  protected String nom;
+  Personne(String nom) { this.nom = nom; }
+  public String toString() { return nom; }
+}
+class Employe extends Personne {
+  protected double base;
+  Employe(String nom, double base) { super(nom); this.base = base; }
+  public String toString() { return super.toString() + " " + base; }
+}
+class Manager extends Employe {
+  private double prime;
+  Manager(String nom, double base, double prime) { super(nom, base); this.prime = prime; }
+}
+public class Main {
+  public static void main(String[] args) {
+    Personne[] t = new Personne[2];
+    t[0] = new Manager("Lina", 2000, 500);
+    System.out.println(t[0]);
+    if (t[0] instanceof Employe) { Employe e = (Employe) t[0]; }
+  }
+}`}
+];
+
+/* ---------- Erreurs ---------- */
+const ERR = [
+{ n:"NullPointerException", tags:"null tableau case vide objet",
+  fr:"Tu utilises une case qui ne pointe vers aucun objet. Elle vaut encore null.",
+  bad:`Vol[] vols = new Vol[3];\nSystem.out.println(vols[0].getCode());`,
+  ok:`Vol[] vols = new Vol[3];\nvols[0] = new VolNational("AF1", "Paris", 100);\nSystem.out.println(vols[0].getCode());`,
+  tip:"Repère la ligne indiquée dans la stack trace, puis demande-toi quelle variable avant le point peut valoir null. Regarde si le new de cette case a bien été exécuté." },
+{ n:"InputMismatchException", tags:"scanner nextint nextdouble clavier texte",
+  fr:"Scanner attendait un nombre, mais tu as tapé du texte (ou une virgule à la place du point).",
+  bad:`Scanner sc = new Scanner(System.in);\nint n = sc.nextInt(); // l’utilisateur tape "abc"`,
+  ok:`Scanner sc = new Scanner(System.in);\nif (sc.hasNextInt()) {\n  int n = sc.nextInt();\n} else {\n  sc.next(); // jette le mauvais texte\n}`,
+  tip:"Vérifie le type attendu par next…() et ce qui est vraiment tapé. Pour un décimal, teste avec un point et non une virgule." },
+{ n:"ArrayIndexOutOfBoundsException", tags:"tableau index taille length case",
+  fr:"Tu demandes une case qui n’existe pas : un tableau de N cases s’arrête à l’indice N-1.",
+  bad:`int[] t = new int[5];\nfor (int i = 0; i <= t.length; i++) t[i] = i;`,
+  ok:`int[] t = new int[5];\nfor (int i = 0; i < t.length; i++) t[i] = i;`,
+  tip:"Regarde la condition de ta boucle : < length et non <= length. Vérifie aussi le compteur qui remplit le tableau (nb < tab.length)." },
+{ n:"ClassCastException", tags:"cast instanceof heritage polymorphisme",
+  fr:"Tu forces un objet à devenir un type qu’il n’est pas réellement.",
+  bad:`Article a = new Article("Stylo", 1.5);\nPerissable p = (Perissable) a;`,
+  ok:`Article a = catalogue[1];\nif (a instanceof Perissable) {\n  Perissable p = (Perissable) a;\n}`,
+  tip:"Avant chaque cast vers une sous-classe, demande-toi : est-ce que j’ai testé avec instanceof ? Ce qui compte est la vraie classe de l’objet, pas le type de la variable." },
+{ n:"NumberFormatException", tags:"parse split espace double integer virgule",
+  fr:"parseDouble ou parseInt a reçu un texte qui n’est pas un nombre propre : espace, virgule, case vide ou mauvais morceau du split.",
+  bad:`String[] p = "AF1; 12,5".split(";");\ndouble prix = Double.parseDouble(p[1]);`,
+  ok:`String[] p = "AF1; 12.5".split(";");\ndouble prix = Double.parseDouble(p[1].trim());`,
+  tip:"Affiche le texte avec des repères, par exemple System.out.println(\"[\" + p[1] + \"]\"), pour voir les espaces cachés et vérifier que tu lis le bon indice." },
+{ n:"StackOverflowError", tags:"recursion récursion infinie tostring super",
+  fr:"Une méthode s’appelle elle-même sans jamais s’arrêter : la pile des appels est pleine.",
+  bad:`public String toString() {\n  return "Manager " + toString();\n}`,
+  ok:`public String toString() {\n  return "Manager " + super.toString();\n}`,
+  tip:"Dans la stack trace, une même ligne se répète des centaines de fois. Dans une redéfinition, il manque souvent super. devant l’appel." },
+{ n:"ArithmeticException", tags:"division zéro modulo int",
+  fr:"Tu divises un entier par zéro. Avec des int, Java refuse.",
+  bad:`int moyenne = total / nb; // nb vaut 0`,
+  ok:`int moyenne = (nb == 0) ? 0 : total / nb;`,
+  tip:"Vérifie la valeur du diviseur juste avant la ligne. Un compteur resté à 0 est la cause la plus fréquente." },
+{ n:"cannot find symbol", tags:"compilation symbol import package nom variable classe orthographe portée",
+  fr:"Erreur de compilation : le compilateur ne connaît pas ce nom. Faute de frappe, variable hors de portée, import ou package manquant.",
+  bad:`package app;
+Produit p = new Produit();`,
+  ok:`package app;
+import modele.Produit;
+Produit p = new Produit();`,
+  tip:"Lis le nom signalé et vérifie la casse (Vol et vol sont différents), puis l’import, puis la portée : une variable déclarée dans un bloc n’existe plus après son }." },
+{ n:"non-static … cannot be referenced from a static context", tags:"compilation static main méthode instance",
+  fr:"Erreur de compilation : main est static, et tu appelles une méthode ou un champ d’instance sans objet.",
+  bad:`void afficher() { }
+public static void main(String[] a) {
+  afficher();
+}`,
+  ok:`void afficher() { }
+public static void main(String[] a) {
+  new Main().afficher();
+}`,
+  tip:"Dans une méthode static, il n’y a pas de this. Crée un objet avec new, ou rends la méthode static si elle n’a pas besoin d’objet." },
+{ n:"incompatible types", tags:"compilation types lossy conversion double int cast",
+  fr:"Erreur de compilation : tu ranges une valeur dans un type qui ne la supporte pas, par exemple un double dans un int.",
+  bad:`int n = 3.5 * 2;`,
+  ok:`double n = 3.5 * 2;
+int m = (int) (3.5 * 2);`,
+  tip:"Compare le type à gauche avec celui de l’expression à droite. Réduire un double en int demande un cast explicite, qui supprime les décimales." },
+{ n:"missing return statement", tags:"compilation return méthode if else",
+  fr:"Erreur de compilation : ta méthode promet de renvoyer une valeur, mais un chemin du code finit sans return.",
+  bad:`double remise(double p) {
+  if (p > 100) return p * 0.9;
+}`,
+  ok:`double remise(double p) {
+  if (p > 100) return p * 0.9;
+  return p;
+}`,
+  tip:"Suis chaque branche if/else : toutes doivent se terminer par un return, y compris le cas où aucune condition n’est vraie." },
+{ n:"constructor … cannot be applied to given types", tags:"compilation constructeur arguments super new",
+  fr:"Erreur de compilation : tu appelles un constructeur avec un nombre ou des types d’arguments qui n’existent pas.",
+  bad:`// seul Manager(String, double) existe
+Manager m = new Manager("Lina");`,
+  ok:`Manager m = new Manager("Lina", 500);`,
+  tip:"Compare avec la signature du constructeur. Dès qu’une classe définit un constructeur avec paramètres, le constructeur sans argument n’existe plus : une fille doit donc appeler super(...)." },
+{ n:"is abstract; cannot be instantiated", tags:"compilation abstract abstraite instancier interface new",
+  fr:"Erreur de compilation : tu fais new sur une classe abstraite ou sur une interface.",
+  bad:`Employe e = new Employe("Sami");`,
+  ok:`Employe e = new Manager("Sami", 500);`,
+  tip:"Instancie une sous-classe concrète. Le type de la variable peut rester Employe : c’est le polymorphisme." },
+{ n:"does not override abstract method", tags:"compilation interface abstract méthode implements override public",
+  fr:"Erreur de compilation : une classe concrète n’a pas fourni une méthode exigée par sa classe abstraite ou par son interface.",
+  bad:`class Oiseau implements Volant { }`,
+  ok:`class Oiseau implements Volant {
+  @Override
+  public void voler() { }
+}`,
+  tip:"Liste les méthodes de l’interface et vérifie la signature exacte. Une méthode d’interface est public : sans ce mot, la redéfinition est refusée." }
+];
+
+/* ---------- Navigation ---------- */
+const $ = id => document.getElementById(id);
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t === b));
+  ["traducteur","erreurs","memoire","quiz","fiche"].forEach(v => $(v).hidden = v !== b.dataset.v);
+});
+
+/* ---------- Traducteur ---------- */
+let cur = 0;
+EX.forEach((e,i) => $("sel").add(new Option(e.titre, i)));
+$("sel").onchange = () => { cur = +$("sel").value; renderCode(); };
+
+function renderCode(){
+  const box = $("code"); box.innerHTML = "";
+  EX[cur].lignes.forEach((l,i) => {
+    const hot = Array.isArray(l), d = document.createElement("div");
+    d.className = "ln" + (hot ? " hot" : "");
+    d.innerHTML = `<span class="n">${i+1}</span><span>${hl(hot ? l[0] : l)}</span>`;
+    if (hot) { d.tabIndex = 0; d.onclick = () => pick(i, d); d.onkeydown = ev => (ev.key==="Enter"||ev.key===" ") && (ev.preventDefault(), pick(i, d)); }
+    box.appendChild(d);
+  });
+  const first = EX[cur].lignes.findIndex(Array.isArray);
+  pick(first, box.children[first]);
+}
+function pick(i, el){
+  document.querySelectorAll(".ln.sel").forEach(x => x.classList.remove("sel"));
+  el.classList.add("sel");
+  const [code, o, m, p] = EX[cur].lignes[i];
+  $("trad").innerHTML = `<div class="mono text-xs overflow-x-auto pb-1" style="color:var(--mute)">Ligne ${i+1}</div>
+  ${[["L’ordre envoyé à Java","var(--blue)",o],["Ce qui se passe en mémoire","var(--em)",m],["Le piège à éviter","var(--amb)",p]]
+    .map(([t,c,x]) => `<div class="box" style="border-color:${c}"><div class="font-bold mb-1" style="color:${c}">${t}</div><div>${esc(x)}</div></div>`).join("")}`;
+  renderMem(i);
+}
+$("cp").onclick = async () => {
+  const txt = EX[cur].snippet, b = $("cp"), old = b.textContent;
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
+    try { const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (e2) {}
+  }
+  b.textContent = ok ? "Copié. Colle-le dans Python Tutor" : "Copie impossible : sélectionne le code ci-dessous";
+  if (!ok) { $("trad").innerHTML = `<pre class="mono">${esc(txt)}</pre>`; }
+  setTimeout(() => b.textContent = old, 2500);
+};
+/* ---------- Modèle mémoire : opérations rejouées jusqu’à la ligne choisie ----------
+   ["s", nom, valeur]            variable de la Stack ("#id" = référence vers le Heap)
+   ["h", id, type, [[champ,val]]] nouvel objet dans le Heap
+   ["f", id, champ, valeur]       champ modifié                                        */
+const MEM = [
+{ note:"Scénario : n = 2, premier tour de boucle (i = 0), ligne « AF1;Paris;350.5 ».", ops:{
+ 1:[["h","1","Scanner",[]],["s","sc","#1"]],
+ 2:[["s","n","2"]],
+ 3:[["h","2","Vol[]",[["0","null"],["1","null"]]],["s","vols","#2"]],
+ 4:[["s","i","0"]],
+ 5:[["h","3","String[]",[["0","\"AF1\""],["1","\"Paris\""],["2","\"350.5\""]]],["s","p","#3"]],
+ 7:[["h","4","VolNational",[["code","\"AF1\""],["ville","\"Paris\""],["prix","350.5"]]],["f","2","0","#4"]]}},
+{ note:"Scénario : Employe m = new Manager(\"Lina\", 500). L’objet est construit d’abord par le parent.", ops:{
+ 3:[["h","1","Manager",[["nom","\"Lina\""],["prime","0.0"]]],["s","m","#1"]],
+ 7:[["f","1","prime","500.0"]]}},
+{ note:"Scénario : le panier reçoit le Perissable du catalogue. Même objet, deux références.", ops:{
+ 0:[["h","1","Article[]",[["0","null"],["1","null"],["2","null"]]],["s","catalogue","#1"]],
+ 1:[["h","2","Article",[["nom","\"Stylo\""],["prix","1.5"]]],["f","1","0","#2"]],
+ 2:[["h","3","Perissable",[["nom","\"Lait\""],["prix","2.0"],["jours","5"]]],["f","1","1","#3"]],
+ 3:[["h","4","Article[]",[["0","null"],["1","null"],["…","(10 cases)"]]],["s","panier","#4"],["s","nb","0"]],
+ 4:[["f","4","0","#3"]],
+ 5:[["s","nb","1"]],
+ 6:[["s","i","0"]],
+ 8:[["s","p","#3"]]}},
+{ note:"Scénario : Remisable r = new Produit(). Le constructeur incrémente le compteur static.", ops:{
+ 5:[["c","Produit.compteur","0"]],
+ 7:[["h","1","Produit",[["ref","1"]]],["c","Produit.compteur","1"]],
+ 12:[["s","r","#1"]]}},
+{ note:"Scénario : un Manager rangé dans un tableau de Personne, puis vu comme Employe.", ops:{
+ 11:[["h","1","Personne[]",[["0","null"],["1","null"]]],["s","t","#1"]],
+ 12:[["h","2","Manager",[["nom","\"Lina\""],["base","2000.0"],["prime","500.0"]]],["f","1","0","#2"]],
+ 14:[["s","e","#2"]]}}
+];
+let curLine = 0;
+function memAt(ops, upto){
+  const st = [], sc = [], hp = [];
+  for (let i = 0; i <= upto; i++) (ops[i] || []).forEach(o => {
+    if (o[0] === "d") { const k = st.findIndex(x => x[0] === o[1]); if (k >= 0) st.splice(k, 1); return; }
+    const T = o[0] === "s" ? st : o[0] === "c" ? sc : null;
+    if (T) { const e = T.find(x => x[0] === o[1]); e ? e[1] = o[2] : T.push([o[1], o[2]]); }
+    else if (o[0] === "h") hp.push({id:o[1], type:o[2], f:o[3].map(a => a.slice())});
+    else { const h = hp.find(x => x.id === o[1]), e = h.f.find(x => x[0] === o[2]); e ? e[1] = o[3] : h.f.push([o[2], o[3]]); }
+  });
+  return {st, sc, hp};
+}
+/* Dessine Stack / Static / Heap dans root, état après l’étape i (pfx = préfixe d’ids uniques) */
+function drawMem(root, ops, i, pfx){
+  const a = memAt(ops, i), b = memAt(ops, i - 1);
+  const val = (v, f) => /^#\d+$/.test(v) ? `<span class="dot" data-ref="${v.slice(1)}" data-from="${f}"></span>` : `<span class="mono">${esc(v)}</span>`;
+  const row = (k, v, o, f) => `<div class="cell${o === undefined || o !== v ? " chg" : ""}"><span class="mono">${esc(k)}</span>${val(v, f)}</div>`;
+  const empty = t => `<div class="cell" style="color:var(--mute)">${t}</div>`;
+  const rows = (A, B) => A.map(([k,v]) => row(k, v, (B.find(x => x[0] === k) || [])[1], "s")).join("");
+  const hv = a.hp.map(h => {
+    const o = b.hp.find(x => x.id === h.id);
+    const r = h.f.map(([k,v]) => row(k, v, ((o && o.f.find(x => x[0] === k)) || [])[1], "h")).join("");
+    return `<div class="mbox${o ? "" : " new"}" id="${pfx}-h-${h.id}"><div class="ti mono">${esc(h.type)}</div>${r || empty("(aucun champ)")}</div>`;
+  }).join("") || `<div class="mbox">${empty("aucun objet")}</div>`;
+  root.innerHTML = `<div class="mcols"><div><div class="mh">Stack (variables)</div><div class="mst">${rows(a.st, b.st) || empty("vide")}</div>${a.sc.length ? `<div class="mh" style="margin-top:12px">Static (classes)</div><div class="mst">${rows(a.sc, b.sc)}</div>` : ""}</div><div><div class="mh">Heap (objets)</div>${hv}</div><svg class="arr"></svg></div>`;
+  drawArrows(root, pfx);
+}
+function drawArrows(root, pfx){
+  const box = root.querySelector(".mcols"); if (!box) return;
+  const R = box.getBoundingClientRect(); let d = "";
+  box.querySelectorAll(".dot").forEach(p => {
+    const t = document.getElementById(pfx + "-h-" + p.dataset.ref); if (!t) return;
+    const a = p.getBoundingClientRect(), b = t.getBoundingClientRect();
+    const x1 = a.left + a.width/2 - R.left, y1 = a.top + a.height/2 - R.top, y2 = b.top + 14 - R.top;
+    if (p.dataset.from === "s") { const x2 = b.left - R.left; d += `<path d="M${x1} ${y1} C${x1+30} ${y1},${x2-30} ${y2},${x2} ${y2}"/>`; }
+    else { const x2 = b.right - R.left; d += `<path d="M${x1} ${y1} C${x1+50} ${y1},${x2+50} ${y2},${x2} ${y2}"/>`; }
+  });
+  const s = box.querySelector(".arr"); s.setAttribute("width", R.width); s.setAttribute("height", R.height);
+  s.innerHTML = `<defs><marker id="ah${pfx}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#38bdf8"/></marker></defs><g fill="none" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#ah${pfx})">${d}</g>`;
+}
+function renderMem(i){
+  curLine = i;
+  drawMem($("mem"), MEM[cur].ops, i, "m");
+  $("memnote").textContent = MEM[cur].note + " Fond vert : ce que cette ligne vient de changer.";
+}
+function step(dir){
+  const hot = EX[cur].lignes.map((l,i) => Array.isArray(l) ? i : -1).filter(i => i >= 0);
+  const n = dir > 0 ? hot.find(i => i > curLine) : [...hot].reverse().find(i => i < curLine);
+  if (n === undefined) return;
+  const el = $("code").children[n]; pick(n, el); el.scrollIntoView({block:"nearest"});
+}
+$("next").onclick = () => step(1);
+$("prev").onclick = () => step(-1);
+
+/*SIM*/
+/* Mini-interpréteur : instructions Java simples -> étapes [ligne, ops, commentaire] */
+function runSim(src){
+  const cls = {}, st = {}, hp = {}, out = []; let nid = 0;
+  const dv = t => /^(int|long|short|byte)$/.test(t) ? "0" : /^(double|float)$/.test(t) ? "0.0" : t === "boolean" ? "false" : "null";
+  const ref = (n, w) => { const v = /\[/.test(n) ? ev(n) : st[n]; if (!/^#\d+$/.test(v || "")) throw `NullPointerException : ${n} vaut null, impossible de ${w}.`; return hp[v.slice(1)]; };
+  const ev = x => { x = x.trim(); let m;
+    if (/^-?\d+(\.\d+)?$|^".*"$|^(null|true|false)$/.test(x)) return x;
+    if (m = x.match(/^(\w+(?:\[\w+\])?)\.(\w+)$/)) { const o = ref(m[1], "lire " + m[2]); if (!(m[2] in o.f)) throw `Champ inconnu : ${m[2]}`; return o.f[m[2]]; }
+    if (m = x.match(/^(\w+)\[(\w+)\]$/)) { const o = ref(m[1], "lire une case"), i = ev(m[2]); if (!(i in o.f)) throw `ArrayIndexOutOfBoundsException : indice ${i}, taille ${Object.keys(o.f).length}.`; return o.f[i]; }
+    if (m = x.match(/^(.+?)\s*([+\-*])\s*(.+)$/)) { const a = ev(m[1]), b = ev(m[3]); if (isNaN(a) || isNaN(b)) throw `Calcul impossible sur ${x}`; return String(m[2] === "+" ? +a + +b : m[2] === "-" ? a - b : a * b); }
+    if (x in st) return st[x]; throw `Variable inconnue : ${x}`; };
+  const mk = (type, f) => { const id = String(++nid); hp[id] = {f, id}; return [id, ["h", id, type, Object.entries(f)]]; };
+  const nw = (x, o) => { const m = x.trim().match(/^new\s+(\w+)\((.*)\)$/); if (!m) return ev(x);
+    const fs = cls[m[1]]; if (!fs) throw `Classe inconnue : ${m[1]}. Déclare-la d’abord.`;
+    const args = m[2].trim() ? m[2].split(",") : [], f = {}; fs.forEach(([ty, n], k) => f[n] = k < args.length ? ev(args[k]) : dv(ty));
+    const [id, h] = mk(m[1], f); o.push(h); return "#" + id; };
+  const Q = src.split("\n").map((t, l) => ({t: t.trim().replace(/;$/, ""), l}));
+  while (Q.length) {
+    const {t, l, d} = Q.shift();
+    if (d) { delete st[d]; out.push([l, [["d", d]], `Fin de la boucle : ${d} n’existe plus.`]); continue; }
+    if (!t) continue; let m, o = [], c;
+    try {
+      if (m = t.match(/^class\s+(\w+)\s*\{(.*)\}$/)) { cls[m[1]] = m[2].split(";").map(x => x.trim().split(/\s+/)).filter(a => a.length === 2); c = `La JVM charge la classe ${m[1]} (champs : ${cls[m[1]].map(a => a[1]).join(", ") || "aucun"}). Aucun objet n’existe encore.`; }
+      else if (m = t.match(/^for\s*\(\s*int (\w+) = (\d+)\s*;\s*\1 < (\w+|\d+)\s*;\s*\1\+\+\s*\)\s*\{?(.*?)\}?$/)) {
+        const a = +m[2], n = +ev(m[3]), it = [];
+        for (let k = a; k < n; k++) { it.push({t: (k === a ? "int " : "") + m[1] + " = " + k, l}); m[4].split(";").map(x => x.trim()).filter(Boolean).forEach(b => it.push({t: b, l})); }
+        it.push({d: m[1], l}); Q.unshift(...it); c = `Boucle : ${Math.max(0, n - a)} tour(s), déroulés étape par étape.`; }
+      else if (m = t.match(/^(\w+)\[\]\s+(\w+)\s*=\s*new\s+\w+\[(\w+)\]$/)) { const n = +ev(m[3]), f = {}; for (let k = 0; k < n; k++) f[k] = dv(m[1]); const [id, h] = mk(m[1] + "[]", f); st[m[2]] = "#" + id; o = [h, ["s", m[2], "#" + id]]; c = `Alloue un tableau de ${n} cases dans le Heap, toutes à ${dv(m[1])}. Aucun objet ${m[1]} n’existe encore.`; }
+      else if (m = t.match(/^(\w+(?:\[\w+\])?)\.(\w+)\s*=\s*(.+)$/)) { const ob = ref(m[1], "écrire " + m[2]), v = nw(m[3], o); if (!(m[2] in ob.f)) throw `Champ inconnu : ${m[2]}`; ob.f[m[2]] = v; o.push(["f", ob.id, m[2], v]); c = `Suit la flèche de ${m[1]} et modifie le champ ${m[2]} de l’objet pointé.`; }
+      else if (m = t.match(/^(\w+)\[(\w+)\]\s*=\s*(.+)$/)) { const ob = ref(m[1], "écrire une case"), i = ev(m[2]), v = nw(m[3], o); if (!(i in ob.f)) throw `ArrayIndexOutOfBoundsException : indice ${i}, taille ${Object.keys(ob.f).length}.`; ob.f[i] = v; o.push(["f", ob.id, i, v]); c = `Écrit dans la case ${i} : une case ne contient qu’une adresse ou une valeur simple.`; }
+      else if (m = t.match(/^(?:\w+(?:\[\])?\s+)?(\w+)\s*=\s*(.+)$/)) { const v = nw(m[2], o); st[m[1]] = v; o.push(["s", m[1], v]); c = /^new\s/.test(m[2].trim()) ? `new crée l’objet dans le Heap, puis ${m[1]} reçoit son adresse.` : /^#/.test(v) ? `${m[1]} reçoit une copie de l’adresse : aucun nouvel objet.` : `${m[1]} reçoit la valeur ${v} directement dans la Stack.`; }
+      else if (/^System\.out\.print/.test(t)) c = "Affichage console : la mémoire ne change pas.";
+      else throw "Instruction non reconnue (voir la liste à côté du bouton).";
+    } catch (e) { out.push([l, [], "✖ " + e]); break; }
+    out.push([l, o, c]);
+  }
+  return out;
+}
+/*ENDSIM*/
+
+/* ---------- Visualiseur autonome : programmes prêts à l’emploi ---------- */
+const PROG = [
+{ t:"Copie de référence ou copie d’objet ?", code:["Point a = new Point(1, 2);","Point b = a;","b.x = 9;","Point c = new Point(a.x, a.y);","c.x = 5;","System.out.println(a.x);"], steps:[
+ [0,[["h","1","Point",[["x","1"],["y","2"]]],["s","a","#1"]],"new crée l’objet dans le Heap. La variable a ne contient que son adresse."],
+ [1,[["s","b","#1"]],"b = a copie l’adresse, pas l’objet : deux flèches vers le même objet."],
+ [2,[["f","1","x","9"]],"Modifier via b change l’objet unique. a.x vaut donc aussi 9."],
+ [3,[["h","2","Point",[["x","9"],["y","2"]]],["s","c","#2"]],"Un second new crée un objet indépendant, rempli avec les valeurs lues dans a."],
+ [4,[["f","2","x","5"]],"Seul l’objet de c change. a et b ne bougent pas."],
+ [5,[],"Affiche 9 : a et b pointent toujours l’objet modifié à l’étape 3."]]},
+{ t:"static et final", code:["class Compteur { static int total = 0; final int id; }","Compteur a = new Compteur();   // id = ++total","Compteur b = new Compteur();   // id = ++total","System.out.println(Compteur.total);"], steps:[
+ [0,[["c","Compteur.total","0"]],"static : une seule case partagée, créée au chargement de la classe, avant tout objet."],
+ [1,[["h","1","Compteur",[["id","1"]]],["s","a","#1"],["c","Compteur.total","1"]],"Le constructeur fait ++total puis range 1 dans id. final : id ne pourra plus jamais changer."],
+ [2,[["h","2","Compteur",[["id","2"]]],["s","b","#2"],["c","Compteur.total","2"]],"Chaque objet a son propre id, mais total est partagé : il passe à 2."],
+ [3,[],"Affiche 2 : on lit la case static de la classe, pas un objet."]]},
+{ t:"Interface et polymorphisme", code:["interface Volant { void voler(); }","Volant[] v = new Volant[2];","v[0] = new Oiseau();","v[1] = new Avion();","for (Volant x : v) x.voler();"], steps:[
+ [0,[],"Une interface ne crée aucun objet : c’est un contrat que Oiseau et Avion signent avec implements."],
+ [1,[["h","1","Volant[]",[["0","null"],["1","null"]]],["s","v","#1"]],"Tableau de 2 cases null. On ne peut pas faire new Volant(), mais on peut déclarer un tableau de Volant."],
+ [2,[["h","2","Oiseau",[]],["f","1","0","#2"]],"La case 0 pointe un Oiseau : il est accepté car Oiseau implements Volant."],
+ [3,[["h","3","Avion",[]],["f","1","1","#3"]],"La case 1 pointe un Avion, un autre type dans le même tableau."],
+ [4,[["s","x","#2"]],"Tour 1 : x copie l’adresse de l’Oiseau. La JVM exécute le voler() de la vraie classe."],
+ [4,[["s","x","#3"]],"Tour 2 : même ligne, mais x pointe l’Avion, donc un autre voler() s’exécute."]]},
+{ t:"Passage par valeur dans une méthode", code:["static void changer(int n, int[] t) {","  n = 99; t[0] = 99;","}","int n = 1;","int[] t = {1, 2};","changer(n, t);","System.out.println(n + \" \" + t[0]);"], steps:[
+ [3,[["s","n","1"]],"n est un int : la valeur 1 est stockée directement dans la Stack."],
+ [4,[["h","1","int[]",[["0","1"],["1","2"]]],["s","t","#1"]],"Le tableau est un objet du Heap. La variable t en contient l’adresse."],
+ [5,[["s","changer.n","1"],["s","changer.t","#1"]],"Appel : Java copie les arguments. changer.n reçoit la valeur 1, changer.t reçoit une copie de l’adresse."],
+ [1,[["s","changer.n","99"]],"n = 99 modifie seulement la copie locale. Le n de l’appelant reste à 1."],
+ [1,[["f","1","0","99"]],"t[0] = 99 suit la copie de l’adresse jusqu’au même tableau : l’original est modifié."],
+ [6,[["d","changer.n"],["d","changer.t"]],"La méthode se termine : ses variables locales quittent la Stack. Affichage : 1 99."]]},
+{ t:"Catalogue et panier : mêmes objets", code:["Article[] cat = new Article[2];","cat[0] = new Article(\"Stylo\");","Article[] panier = new Article[2];","panier[0] = cat[0];","panier[1].nom = \"X\";"], steps:[
+ [0,[["h","1","Article[]",[["0","null"],["1","null"]]],["s","cat","#1"]],"Un tableau de 2 cases null : aucun Article n’existe encore."],
+ [1,[["h","2","Article",[["nom","\"Stylo\""]]],["f","1","0","#2"]],"Un seul Article est créé, rangé dans la case 0."],
+ [2,[["h","3","Article[]",[["0","null"],["1","null"]]],["s","panier","#3"]],"Le panier est un autre tableau, lui aussi vide."],
+ [3,[["f","3","0","#2"]],"Copie d’adresse : catalogue et panier pointent le même Stylo. Aucun nouvel objet."],
+ [4,[],"✖ NullPointerException : panier[1] vaut null, impossible d’écrire nom. Il faut d’abord un new."]]},
+{ t:"== contre equals", code:["String a = new String(\"x\");","String b = new String(\"x\");","String c = a;","a == b  /  a == c  /  a.equals(b)"], steps:[
+ [0,[["h","1","String",[["valeur","\"x\""]]],["s","a","#1"]],"Un premier objet String dans le Heap."],
+ [1,[["h","2","String",[["valeur","\"x\""]]],["s","b","#2"]],"new crée toujours un nouvel objet : même texte, autre adresse."],
+ [2,[["s","c","#1"]],"c copie l’adresse de a : même objet."],
+ [3,[],"a == b : false (adresses #1 et #2). a == c : true (même adresse). a.equals(b) : true, car equals compare le texte."]]},
+{ t:"Héritage : ordre des constructeurs", code:["class Employe { String nom; Employe(String n) { nom = n; } }","class Manager extends Employe { double prime;","  Manager(String n, double p) { super(n); prime = p; } }","Manager m = new Manager(\"Lina\", 500);"], steps:[
+ [3,[["h","1","Manager",[["nom","null"],["prime","0.0"]]]],"new alloue d’abord l’objet entier : tous les champs, parent compris, prennent leur valeur par défaut."],
+ [2,[],"Le constructeur de Manager démarre : sa première action est super(n), qui passe la main au parent."],
+ [0,[["f","1","nom","\"Lina\""]],"Le constructeur d’Employe range le nom. Le parent est toujours initialisé avant l’enfant."],
+ [2,[["f","1","prime","500.0"]],"De retour dans Manager : la prime est enfin rangée."],
+ [3,[["s","m","#1"]],"Seulement maintenant, m reçoit l’adresse de l’objet terminé."]]}
+];
+const SAMPLE = "class Point { int x; int y; }\nPoint[] t = new Point[3];\nfor (int i = 0; i < 3; i++) t[i] = new Point(i, i * 2);\nt[1].x = t[0].y + 5;\nPoint p = t[2];\nt[3] = p;";
+let V = {code:[], steps:[], k:-1, timer:null};
+PROG.forEach((p, i) => $("vsel").add(new Option(p.t, i)));
+$("vsel").add(new Option("Mon code (bac à sable)", PROG.length));
+$("src").value = SAMPLE;
+function vStop(){ clearInterval(V.timer); V.timer = null; $("vplay").textContent = "Lecture auto"; }
+function vLoad(){
+  vStop(); const i = +$("vsel").value, sb = i === PROG.length; $("sandbox").hidden = !sb;
+  V = sb ? {code:$("src").value.split("\n"), steps:runSim($("src").value), k:-1, timer:null} : {code:PROG[i].code, steps:PROG[i].steps, k:-1, timer:null};
+  $("vcode").innerHTML = V.code.map((l, n) => `<div class="ln"><span class="n">${n+1}</span><span>${hl(l)}</span></div>`).join("");
+  vShow();
+}
+function vShow(){
+  const s = V.steps[V.k];
+  [...$("vcode").children].forEach((d, n) => d.classList.toggle("sel", !!s && s[0] === n));
+  $("vcom").textContent = s ? s[2] : "Appuie sur Suivant pour exécuter la première ligne.";
+  $("vpos").textContent = `Étape ${V.k + 1} / ${V.steps.length}`;
+  drawMem($("vmem"), V.steps.map(x => x[1]), V.k, "v");
+}
+function vGo(d){ V.k = Math.max(-1, Math.min(V.steps.length - 1, V.k + d)); vShow(); }
+$("vsel").onchange = vLoad; $("run").onclick = vLoad;
+$("vstart").onclick = () => { V.k = -1; vShow(); };
+$("vprev").onclick = () => vGo(-1); $("vnext").onclick = () => vGo(1);
+$("vplay").onclick = () => { if (V.timer) return vStop(); $("vplay").textContent = "Pause"; V.timer = setInterval(() => V.k >= V.steps.length - 1 ? vStop() : vGo(1), 1400); };
+document.addEventListener("keydown", e => {
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) || !/^Arrow(Left|Right)$/.test(e.key)) return;
+  const d = e.key === "ArrowRight" ? 1 : -1;
+  if (!$("traducteur").hidden) { e.preventDefault(); step(d); }
+  else if (!$("memoire").hidden) { e.preventDefault(); vGo(d); }
+});
+const redraw = () => { if (!$("traducteur").hidden) renderMem(curLine); if (!$("memoire").hidden) vShow(); };
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", redraw));
+window.addEventListener("resize", redraw); window.addEventListener("load", redraw);
+vLoad();
+renderCode();
+
+renderCode();
+
+/* ---------- Décodeur d’erreurs ---------- */
+let curErr = 0;
+function renderErr(){
+  const q = $("q").value.trim().toLowerCase();
+  $("chips").innerHTML = ERR.map((e,i) => (!q || (e.n + e.tags).toLowerCase().includes(q))
+    ? `<button class="chip mono" data-i="${i}" aria-pressed="${i===curErr}">${e.n}</button>` : "").join("") || `<span style="color:var(--mute)">Aucune exception ne correspond. Essaie « null », « cast » ou « split ».</span>`;
+  $("chips").querySelectorAll("button").forEach(b => b.onclick = () => { curErr = +b.dataset.i; renderErr(); });
+  const e = ERR[curErr];
+  $("err").innerHTML = `<h2 class="text-lg font-bold mono">${e.n}</h2>
+  <div class="box" style="border-color:var(--blue)"><b>Ce que Java te dit :</b> ${esc(e.fr)}</div>
+  <div class="grid md:grid-cols-2 gap-3">
+    <div><div class="font-bold mb-1" style="color:#f87171">Code cassé</div><div class="panel p-3"><pre>${hl(e.bad)}</pre></div></div>
+    <div><div class="font-bold mb-1" style="color:var(--em)">Code corrigé</div><div class="panel p-3"><pre>${hl(e.ok)}</pre></div></div>
+  </div>
+  <div class="box" style="border-color:var(--amb)"><b>Le réflexe de débogage :</b> ${esc(e.tip)}</div>`;
+}
+$("q").oninput = () => { const q = $("q").value.trim().toLowerCase(); const m = ERR.findIndex(e => (e.n + e.tags).toLowerCase().includes(q)); if (m >= 0) curErr = m; renderErr(); };
+renderErr();
+$("trace").oninput = () => {
+  const t = $("trace").value, m = t.match(/([A-Za-z.]*?)([A-Z]\w*(?:Exception|Error))(?::\s*([^\n]*))?/);
+  if (!m) { $("tres").textContent = t.trim() ? "Aucune exception reconnue dans ce texte." : ""; return; }
+  const f = t.split("\n").find(l => /^\s*at /.test(l) && !/^\s*at (java|jdk|javax|sun)\./.test(l)), w = f && f.match(/\(([\w$]+\.java):(\d+)\)/);
+  const i = ERR.findIndex(e => e.n === m[2]); if (i >= 0) { curErr = i; $("q").value = ""; renderErr(); }
+  $("tres").innerHTML = `<b>${esc(m[2])}</b>${m[3] ? " : " + esc(m[3]) : ""}${w ? `. Regarde la ligne <b>${w[2]}</b> de <b>${esc(w[1])}</b> : c’est le premier endroit de ton code touché.` : ""}${i < 0 ? " Cette exception n’est pas dans la liste ci-dessous." : ""}`;
+};
+
+
+/* ---------- Fiche examen : modèles à copier ---------- */
+const FICHE = [
+["Lire et découper des lignes au clavier", `Scanner sc = new Scanner(System.in);
+int n = sc.nextInt();
+sc.nextLine(); // vide le retour à la ligne
+for (int i = 0; i < n; i++) {
+  String[] p = sc.nextLine().split(";");
+  double x = Double.parseDouble(p[1].trim());
+}`, "Toujours vider la ligne après nextInt(), vérifier p.length avant d’utiliser un indice, et nettoyer avec trim()."],
+["Remplir un tableau polymorphe", `Vol[] vols = new Vol[n];
+vols[i] = new VolNational(p[0], p[1]);
+for (Vol v : vols) {
+  if (v != null) System.out.println(v);
+}`, "Le tableau est typé par la classe parente. Teste v != null si toutes les cases ne sont pas remplies."],
+["instanceof puis cast", `for (Vol v : vols) {
+  if (v instanceof VolInternational) {
+    VolInternational vi = (VolInternational) v;
+    System.out.println(vi.getPays());
+  }
+}`, "Le test précède toujours le cast, sinon ClassCastException."],
+["Classe abstraite et classe fille", `public abstract class Employe {
+  protected String nom;
+  public Employe(String nom) { this.nom = nom; }
+  public abstract double calculerSalaire();
+  @Override
+  public String toString() { return nom + " : " + calculerSalaire(); }
+}
+public class Manager extends Employe {
+  private double prime;
+  public Manager(String nom, double prime) { super(nom); this.prime = prime; }
+  @Override
+  public double calculerSalaire() { return 3000 + prime; }
+}`, "super(...) en première ligne. @Override te prévient si la signature est fausse."],
+["Interface et implémentation", `public interface Remisable {
+  double remise(double prix);
+}
+public class Produit implements Remisable {
+  @Override
+  public double remise(double prix) { return prix * 0.9; }
+}`, "Les méthodes d’une interface sont publiques : écris public dans la classe."],
+["static et final", `private static int compteur = 0;
+private final int id;
+public Produit() { id = ++compteur; }
+public static int getCompteur() { return compteur; }`, "static : une seule case pour la classe. final : une seule affectation, ici dans le constructeur."],
+["Packages et import", `// fichier modele/Produit.java
+package modele;
+public class Produit { }
+
+// fichier app/Main.java
+package app;
+import modele.Produit;`, "Le dossier porte le nom du package. Les classes de modele doivent être public pour être vues depuis app."]
+];
+const CHECK = ["Chaque tableau d’objets est rempli avec new avant d’être lu.", "Chaque cast est précédé d’un instanceof.", "Chaque indice reste entre 0 et length - 1.", "Après nextInt() ou nextDouble(), un nextLine() vide la ligne.", "Les nombres issus de split passent par trim() avant parseDouble ou parseInt.", "toString() est public et appelle super.toString() quand le parent l’a définie.", "Les classes de modele sont public et app contient les import nécessaires."];
+async function copyTxt(t){ try { await navigator.clipboard.writeText(t); return true; } catch (e) { try { const a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); const ok = document.execCommand("copy"); a.remove(); return ok; } catch (e2) { return false; } } }
+$("fiche").innerHTML = `<div class="grid md:grid-cols-2 gap-4">${FICHE.map(([t, c, n], i) => `<div class="panel p-4"><div class="flex items-center justify-between gap-2 mb-2"><h2 class="font-bold">${esc(t)}</h2><button class="btn text-sm" data-c="${i}">Copier</button></div><div class="panel p-3 mb-2"><pre>${hl(c)}</pre></div><p class="text-sm" style="color:var(--mute)">${esc(n)}</p></div>`).join("")}<div class="panel p-4 md:col-span-2"><h2 class="font-bold mb-2">À relire avant de rendre la copie</h2><div class="grid md:grid-cols-2 gap-2">${CHECK.map(x => `<div class="box" style="border-color:var(--em)">${esc(x)}</div>`).join("")}</div></div></div>`;
+$("fiche").querySelectorAll("button[data-c]").forEach(b => b.onclick = async () => { const ok = await copyTxt(FICHE[+b.dataset.c][1]); b.textContent = ok ? "Copié" : "Échec"; setTimeout(() => b.textContent = "Copier", 1800); });
+
+/* ---------- Entraînement ---------- */
+const QZ = [
+{ code:"Point a = new Point(1, 2);\nPoint b = a;\nb.x = 9;\nSystem.out.println(a.x);", q:"Qu’affiche ce code ?", o:["1","9","Erreur de compilation","null"], a:1, why:"b = a copie l’adresse, pas l’objet. a et b pointent le même objet, modifié via b." },
+{ code:"Vol[] t = new Vol[3];\nSystem.out.println(t[0].getCode());", q:"Que se passe-t-il à l’exécution ?", o:["Affiche null","NullPointerException","ArrayIndexOutOfBoundsException","Erreur de compilation"], a:1, why:"new Vol[3] crée 3 cases null, sans aucun Vol. Appeler une méthode sur null lève NullPointerException." },
+{ code:"int[] t = new int[5];\nt[5] = 1;", q:"Que se passe-t-il ?", o:["La case 5 est créée","ArrayIndexOutOfBoundsException","NullPointerException","Rien, t[5] est ignoré"], a:1, why:"Un tableau de 5 cases a les indices 0 à 4. L’indice 5 n’existe pas." },
+{ code:"Article a = new Article(\"Stylo\", 1.5);\nPerissable p = (Perissable) a;", q:"Ce code compile. Que donne l’exécution ?", o:["p vaut null","ClassCastException","Ça marche, a devient un Perissable","Erreur de compilation"], a:1, why:"Le cast ne transforme pas l’objet. C’est un Article, pas un Perissable : il fallait tester avec instanceof." },
+{ code:"Employe e = new Manager(\"Lina\", 500);\nSystem.out.println(e.calculerSalaire());", q:"Quelle version de calculerSalaire() s’exécute ?", o:["Celle d’Employe, car e est déclaré Employe","Celle de Manager, car l’objet réel est un Manager","Aucune : erreur de compilation","Les deux, l’une après l’autre"], a:1, why:"Le polymorphisme choisit la méthode selon la vraie classe de l’objet, à l’exécution." },
+{ code:"Manager(String n, double p) {\n  this.prime = p;\n  super(n);\n}", q:"Que donne ce constructeur ?", o:["Il fonctionne normalement","Erreur de compilation","ClassCastException","NullPointerException"], a:1, why:"super(...) doit être la toute première instruction du constructeur." },
+{ code:"// l’utilisateur tape 3 puis Entrée\nint n = sc.nextInt();\nString s = sc.nextLine();", q:"Que contient s ?", o:["Le mot tapé après le 3","Une chaîne vide","null","3"], a:1, why:"nextInt() lit le 3 mais laisse le retour à la ligne. nextLine() lit alors le reste de la ligne : rien." },
+{ code:"String[] p = \"AF1; 12\".split(\";\");\nint n = Integer.parseInt(p[1]);", q:"Que se passe-t-il ?", o:["n vaut 12","NumberFormatException","n vaut 0","ArrayIndexOutOfBoundsException"], a:1, why:"p[1] vaut \" 12\" avec une espace. Integer.parseInt n’ignore pas les espaces (Double.parseDouble, lui, les ignore). Ajoute .trim()." },
+{ code:"// constructeur : total++ (static)\nCompteur a = new Compteur();\nCompteur b = new Compteur();\nSystem.out.println(Compteur.total);", q:"Qu’affiche ce code ?", o:["1","2","0","Erreur de compilation"], a:1, why:"total est static : une seule case partagée, incrémentée à chaque création." },
+{ code:"final int id = 1;\nid = 2;", q:"Que se passe-t-il ?", o:["id vaut 2","Erreur de compilation","Exception à l’exécution","id vaut 1 sans erreur"], a:1, why:"Une variable final ne peut être affectée qu’une fois. Le compilateur refuse la seconde." },
+{ code:"Article a = null;\nSystem.out.println(a instanceof Article);", q:"Qu’affiche ce code ?", o:["true","false","NullPointerException","Erreur de compilation"], a:1, why:"instanceof renvoie false pour null : il sert aussi de garde avant un cast." },
+{ code:"Point p = new Point(1, 2); // pas de toString()\nSystem.out.println(p);", q:"Qu’affiche ce code ?", o:["1 2","Point@ suivi d’un code","null","Erreur de compilation"], a:1, why:"Sans redéfinition, toString() d’Object affiche le nom de la classe, un @ et un code issu de l’adresse." },
+{ code:"String a = new String(\"x\");\nString b = new String(\"x\");\nSystem.out.println(a == b);", q:"Qu’affiche ce code ?", o:["true","false","Erreur de compilation","x"], a:1, why:"== compare les adresses : ce sont deux objets distincts. Pour le texte, utilise a.equals(b)." },
+{ code:"Employe e = new Employe(\"Sami\");  // Employe est abstract", q:"Que se passe-t-il ?", o:["L’objet est créé","Erreur de compilation","NullPointerException","ClassCastException"], a:1, why:"Une classe abstraite ne s’instancie pas : il faut une sous-classe concrète." },
+{ code:"Volant v = new Volant();  // Volant est une interface", q:"Que se passe-t-il ?", o:["L’objet est créé","Erreur de compilation","NullPointerException","Le tableau reste vide"], a:1, why:"Une interface ne s’instancie jamais. En revanche, une variable de type Volant peut pointer un objet qui l’implémente." },
+{ code:"int x = 7 / 2;\nSystem.out.println(x);", q:"Qu’affiche ce code ?", o:["3.5","3","4","Erreur de compilation"], a:1, why:"Entre deux int, la division est entière : les décimales sont perdues." },
+{ code:"System.out.println(\"a;b;c\".split(\";\").length);", q:"Qu’affiche ce code ?", o:["2","3","5","Erreur à l’exécution"], a:1, why:"split coupe à chaque point-virgule : trois morceaux, a, b et c." },
+{ code:"final int[] t = new int[2];\nt[0] = 5;", q:"Que se passe-t-il ?", o:["Erreur de compilation","Ça marche","ArrayIndexOutOfBoundsException","NullPointerException"], a:1, why:"final fige la référence t, pas le contenu du tableau. Seul t = new int[3] serait refusé." },
+{ code:"Object o = new Manager(\"Lina\", 500);\no.calculerSalaire();", q:"Que se passe-t-il ?", o:["Le salaire est calculé","Erreur de compilation","NullPointerException","ClassCastException"], a:1, why:"Le compilateur ne regarde que le type déclaré : Object n’a pas calculerSalaire(). Il faut un cast, après instanceof." },
+{ code:"class A { private int v; }\n// dans une autre classe :\nnew A().v = 3;", q:"Que se passe-t-il ?", o:["v vaut 3","Erreur de compilation","NullPointerException","v reste à 0"], a:1, why:"private n’est accessible que dans la classe elle-même : passe par un setter public." },
+{ code:"int[] a = {1, 2, 3};\nint[] b = a;\nb[0] = 9;\nSystem.out.println(a[0]);", q:"Qu’affiche ce code ?", o:["1","9","Erreur de compilation","0"], a:1, why:"Un tableau est un objet : b = a copie l’adresse, donc a et b désignent le même tableau." },
+{ code:"String s = null;\nSystem.out.println(s.length());", q:"Que se passe-t-il ?", o:["Affiche 0","NullPointerException","Affiche 4","Erreur de compilation"], a:1, why:"On appelle une méthode sur une référence null : il n’y a aucun objet à qui la demander." },
+{ code:"double d = 5 / 2;\nSystem.out.println(d);", q:"Qu’affiche ce code ?", o:["2.5","2.0","3.0","Erreur de compilation"], a:1, why:"5 / 2 est une division entière qui donne 2. Le résultat est ensuite converti en 2.0." },
+{ code:"int n = Integer.parseInt(\"12a\");", q:"Que se passe-t-il ?", o:["n vaut 12","NumberFormatException","n vaut 0","Erreur de compilation"], a:1, why:"Le texte entier doit être un nombre valide. Le a le rend invalide." },
+{ code:"Employe e = new Manager(\"Lina\", 500);\nManager m = e;", q:"Que se passe-t-il ?", o:["Ça compile","Erreur de compilation","ClassCastException à l’exécution","m vaut null"], a:1, why:"Le compilateur voit seulement le type déclaré Employe. Il faut écrire (Manager) e, idéalement après instanceof." },
+{ code:"class A { A() { System.out.print(\"A\"); } }\nclass B extends A { B() { System.out.print(\"B\"); } }\nnew B();", q:"Qu’affiche ce code ?", o:["B","AB","BA","Rien"], a:1, why:"super() est appelé en premier, même sans l’écrire : le constructeur parent s’exécute avant celui de l’enfant." },
+{ code:"static void f() {\n  System.out.println(this.nom);\n}", q:"Que se passe-t-il ?", o:["Affiche le nom","Erreur de compilation","NullPointerException","Affiche null"], a:1, why:"Une méthode static n’est liée à aucun objet : il n’y a pas de this." },
+{ code:"Vol[] t = new Vol[2];\nSystem.out.println(t.length);", q:"Qu’affiche ce code ?", o:["0","2","null","Erreur de compilation"], a:1, why:"length est la taille du tableau, quelles que soient ses cases : 2, même si elles valent toutes null." }
+];
+function shuffleQ(){ for (let i = QZ.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [QZ[i], QZ[j]] = [QZ[j], QZ[i]]; } }
+let qi = 0, score = 0, best = 0;
+try { best = +localStorage.getItem("jvm-best") || 0; } catch (e) {}
+function qShow(){
+  const box = $("qbox");
+  if (qi >= QZ.length) {
+    try { if (score > best) { best = score; localStorage.setItem("jvm-best", best); } } catch (e) {}
+    box.innerHTML = `<div class="text-lg font-bold mb-2">Score : ${score} / ${QZ.length}</div><p style="color:var(--mute)">Meilleur score sur cet appareil : ${best}. Refais les questions ratées en relisant le Traducteur.</p><button id="qre" class="btn mt-3">Recommencer</button>`;
+    $("qre").onclick = () => { qi = 0; score = 0; shuffleQ(); qShow(); }; return;
+  }
+  const q = QZ[qi];
+  box.innerHTML = `<div class="text-sm mb-2" style="color:var(--mute)">Question ${qi+1} sur ${QZ.length}</div><div class="panel p-3 mb-3"><pre>${hl(q.code)}</pre></div><div class="font-bold mb-3">${esc(q.q)}</div><div class="grid gap-2" id="qo">${q.o.map((t,i) => `<button class="chip text-left" data-i="${i}" style="padding:10px 14px;border-radius:10px;color:var(--txt)">${esc(t)}</button>`).join("")}</div><div id="qf" class="mt-3"></div>`;
+  $("qo").querySelectorAll("button").forEach(b => b.onclick = () => {
+    if ($("qf").innerHTML) return;
+    const ok = +b.dataset.i === q.a; if (ok) score++;
+    $("qo").querySelectorAll("button").forEach(x => {
+      if (+x.dataset.i === q.a) { x.style.borderColor = "var(--em)"; x.style.background = "#0b3b31"; }
+      else if (x === b) { x.style.borderColor = "#f87171"; x.style.background = "#3b1219"; }
+    });
+    $("qf").innerHTML = `<div class="box" style="border-color:${ok ? "var(--em)" : "#f87171"}"><b>${ok ? "Bonne réponse." : "Pas tout à fait."}</b> ${esc(q.why)}</div><button id="qn" class="btn mt-3">${qi + 1 < QZ.length ? "Question suivante" : "Voir mon score"}</button>`;
+    $("qn").onclick = () => { qi++; qShow(); };
+  });
+}
+shuffleQ();
+qShow();
+</script>
+</body>
+</html>
