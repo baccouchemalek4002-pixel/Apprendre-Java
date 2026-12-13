@@ -93,8 +93,8 @@ pre{margin:0;white-space:pre;overflow-x:auto;font-size:12.5px;line-height:1.6}
     <a class="text-sm underline ml-auto" style="color:var(--mute)" href="https://pythontutor.com/java.html" target="_blank" rel="noopener">Pour exécuter ton vrai code Java : Python Tutor</a>
   </div>
   <div id="sandbox" hidden class="mb-3">
-    <textarea id="src" rows="8" spellcheck="false" class="mono w-full rounded-lg p-3 text-sm" style="background:var(--panel);border:1px solid var(--line);color:var(--txt)"></textarea>
-    <div class="flex flex-wrap gap-3 items-center mt-2"><button id="run" class="btn em text-sm">Exécuter</button><span class="text-xs" style="color:var(--mute)">Une instruction par ligne. Reconnu : <code>class A { int x; }</code>, <code>A a = new A(1);</code>, <code>A[] t = new A[3];</code>, <code>a.x = 5;</code>, <code>t[0] = a;</code>, <code>b = a;</code>, <code>int n = 4;</code>, <code>for (int i = 0; i &lt; 3; i++) t[i] = new A(i);</code>, <code>a.x = b.x + 1;</code></span></div>
+    <textarea id="src" rows="14" spellcheck="false" class="mono w-full rounded-lg p-3 text-sm" style="background:var(--panel);border:1px solid var(--line);color:var(--txt)"></textarea>
+    <div class="flex flex-wrap gap-3 items-center mt-2"><button id="run" class="btn em text-sm">Exécuter</button><span class="text-xs" style="color:var(--mute)">Reconnu : <code>class A { int x; }</code> (champs seulement), <code>new</code>, tableaux et <code>{1, 2}</code>, <code>if / else</code>, <code>for</code>, <code>while</code>, méthodes <code>static</code> avec <code>return</code> (récursion comprise), <code>+= ++ --</code>, calculs, comparaisons, <code>&amp;&amp; ||</code>, chaînes, <code>.length</code>, <code>.equals()</code> et <code>System.out.println</code>. Pas encore : méthodes d’instance, constructeurs écrits à la main, ArrayList.</span></div>
   </div>
   <div class="flex flex-wrap items-center gap-2 mb-3">
     <button id="vstart" class="btn text-sm">Début</button><button id="vprev" class="btn text-sm">◀ Précédent</button><button id="vnext" class="btn text-sm">Suivant ▶</button><button id="vplay" class="btn em text-sm">Lecture auto</button>
@@ -533,42 +533,123 @@ $("next").onclick = () => step(1);
 $("prev").onclick = () => step(-1);
 
 /*SIM*/
-/* Mini-interpréteur : instructions Java simples -> étapes [ligne, ops, commentaire] */
+/* Mini-interpréteur Java : classes à champs, new, tableaux, if/else, for, while, méthodes static, return, println */
 function runSim(src){
-  const cls = {}, st = {}, hp = {}, out = []; let nid = 0;
+  src = src.replace(/\/\/.*$/gm, "");
+  const cls = {}, st = {}, hp = {}, defs = {}, out = []; let nid = 0, fr = [""], O = [], CL = 0, i = 0, line = 0;
+  const P = () => fr[fr.length - 1], num = x => /^-?\d+(\.\d+)?$/.test(x), str = x => /^".*"$/.test(x);
   const dv = t => /^(int|long|short|byte)$/.test(t) ? "0" : /^(double|float)$/.test(t) ? "0.0" : t === "boolean" ? "false" : "null";
-  const ref = (n, w) => { const v = /\[/.test(n) ? ev(n) : st[n]; if (!/^#\d+$/.test(v || "")) throw `NullPointerException : ${n} vaut null, impossible de ${w}.`; return hp[v.slice(1)]; };
-  const ev = x => { x = x.trim(); let m;
-    if (/^-?\d+(\.\d+)?$|^".*"$|^(null|true|false)$/.test(x)) return x;
-    if (m = x.match(/^(\w+(?:\[\w+\])?)\.(\w+)$/)) { const o = ref(m[1], "lire " + m[2]); if (!(m[2] in o.f)) throw `Champ inconnu : ${m[2]}`; return o.f[m[2]]; }
-    if (m = x.match(/^(\w+)\[(\w+)\]$/)) { const o = ref(m[1], "lire une case"), i = ev(m[2]); if (!(i in o.f)) throw `ArrayIndexOutOfBoundsException : indice ${i}, taille ${Object.keys(o.f).length}.`; return o.f[i]; }
-    if (m = x.match(/^(.+?)\s*([+\-*])\s*(.+)$/)) { const a = ev(m[1]), b = ev(m[3]); if (isNaN(a) || isNaN(b)) throw `Calcul impossible sur ${x}`; return String(m[2] === "+" ? +a + +b : m[2] === "-" ? a - b : a * b); }
-    if (x in st) return st[x]; throw `Variable inconnue : ${x}`; };
-  const mk = (type, f) => { const id = String(++nid); hp[id] = {f, id}; return [id, ["h", id, type, Object.entries(f)]]; };
-  const nw = (x, o) => { const m = x.trim().match(/^new\s+(\w+)\((.*)\)$/); if (!m) return ev(x);
-    const fs = cls[m[1]]; if (!fs) throw `Classe inconnue : ${m[1]}. Déclare-la d’abord.`;
-    const args = m[2].trim() ? m[2].split(",") : [], f = {}; fs.forEach(([ty, n], k) => f[n] = k < args.length ? ev(args[k]) : dv(ty));
-    const [id, h] = mk(m[1], f); o.push(h); return "#" + id; };
-  const Q = src.split("\n").map((t, l) => ({t: t.trim().replace(/;$/, ""), l}));
-  while (Q.length) {
-    const {t, l, d} = Q.shift();
-    if (d) { delete st[d]; out.push([l, [["d", d]], `Fin de la boucle : ${d} n’existe plus.`]); continue; }
-    if (!t) continue; let m, o = [], c;
-    try {
-      if (m = t.match(/^class\s+(\w+)\s*\{(.*)\}$/)) { cls[m[1]] = m[2].split(";").map(x => x.trim().split(/\s+/)).filter(a => a.length === 2); c = `La JVM charge la classe ${m[1]} (champs : ${cls[m[1]].map(a => a[1]).join(", ") || "aucun"}). Aucun objet n’existe encore.`; }
-      else if (m = t.match(/^for\s*\(\s*int (\w+) = (\d+)\s*;\s*\1 < (\w+|\d+)\s*;\s*\1\+\+\s*\)\s*\{?(.*?)\}?$/)) {
-        const a = +m[2], n = +ev(m[3]), it = [];
-        for (let k = a; k < n; k++) { it.push({t: (k === a ? "int " : "") + m[1] + " = " + k, l}); m[4].split(";").map(x => x.trim()).filter(Boolean).forEach(b => it.push({t: b, l})); }
-        it.push({d: m[1], l}); Q.unshift(...it); c = `Boucle : ${Math.max(0, n - a)} tour(s), déroulés étape par étape.`; }
-      else if (m = t.match(/^(\w+)\[\]\s+(\w+)\s*=\s*new\s+\w+\[(\w+)\]$/)) { const n = +ev(m[3]), f = {}; for (let k = 0; k < n; k++) f[k] = dv(m[1]); const [id, h] = mk(m[1] + "[]", f); st[m[2]] = "#" + id; o = [h, ["s", m[2], "#" + id]]; c = `Alloue un tableau de ${n} cases dans le Heap, toutes à ${dv(m[1])}. Aucun objet ${m[1]} n’existe encore.`; }
-      else if (m = t.match(/^(\w+(?:\[\w+\])?)\.(\w+)\s*=\s*(.+)$/)) { const ob = ref(m[1], "écrire " + m[2]), v = nw(m[3], o); if (!(m[2] in ob.f)) throw `Champ inconnu : ${m[2]}`; ob.f[m[2]] = v; o.push(["f", ob.id, m[2], v]); c = `Suit la flèche de ${m[1]} et modifie le champ ${m[2]} de l’objet pointé.`; }
-      else if (m = t.match(/^(\w+)\[(\w+)\]\s*=\s*(.+)$/)) { const ob = ref(m[1], "écrire une case"), i = ev(m[2]), v = nw(m[3], o); if (!(i in ob.f)) throw `ArrayIndexOutOfBoundsException : indice ${i}, taille ${Object.keys(ob.f).length}.`; ob.f[i] = v; o.push(["f", ob.id, i, v]); c = `Écrit dans la case ${i} : une case ne contient qu’une adresse ou une valeur simple.`; }
-      else if (m = t.match(/^(?:\w+(?:\[\])?\s+)?(\w+)\s*=\s*(.+)$/)) { const v = nw(m[2], o); st[m[1]] = v; o.push(["s", m[1], v]); c = /^new\s/.test(m[2].trim()) ? `new crée l’objet dans le Heap, puis ${m[1]} reçoit son adresse.` : /^#/.test(v) ? `${m[1]} reçoit une copie de l’adresse : aucun nouvel objet.` : `${m[1]} reçoit la valeur ${v} directement dans la Stack.`; }
-      else if (/^System\.out\.print/.test(t)) c = "Affichage console : la mémoire ne change pas.";
-      else throw "Instruction non reconnue (voir la liste à côté du bouton).";
-    } catch (e) { out.push([l, [], "✖ " + e]); break; }
-    out.push([l, o, c]);
-  }
+  const show = x => str(x) ? x.slice(1, -1) : /^#/.test(x) ? hp[x.slice(1)].type + "@" + x.slice(1) : x;
+  const step = (l, c) => { if (out.length > 600) throw "Trop d’étapes : boucle infinie ?"; out.push([l, O, c]); O = []; };
+  const setv = (n, v) => { const k = P() + n; st[k] = v; O.push(["s", k, v]); };
+  const getv = n => { const k = P() + n; if (!(k in st)) throw `Variable inconnue : ${n}`; return st[k]; };
+  const deref = (v, w) => { if (!/^#\d+$/.test(v)) throw `NullPointerException : ${w} vaut null.`; return hp[v.slice(1)]; };
+  const chk = (ob, k) => { if (!(k in ob.f)) throw `ArrayIndexOutOfBoundsException : indice ${k}, taille ${Object.keys(ob.f).length}.`; };
+  const mk = (type, f) => { const id = String(++nid); hp[id] = {f, id, type}; O.push(["h", id, type, Object.entries(f)]); return "#" + id; };
+  const op = (o, a, b) => {
+    if (o === "+" && (str(a) || str(b))) return `"${show(a)}${show(b)}"`;
+    if (o === "==" || o === "!=") { const e = a === b || (num(a) && num(b) && +a === +b); return String(o === "==" ? e : !e); }
+    if (o === "&&") return String(a === "true" && b === "true");
+    if (o === "||") return String(a === "true" || b === "true");
+    if (!num(a) || !num(b)) throw `Opération ${o} impossible sur ${show(a)} et ${show(b)}.`;
+    const x = +a, y = +b, d = /\./.test(a + b);
+    if ((o === "/" || o === "%") && y === 0 && !d) throw "ArithmeticException : division par zéro.";
+    const r = {"+":x+y, "-":x-y, "*":x*y, "/":d ? x/y : Math.trunc(x/y), "%":x%y, "<":x<y, ">":x>y, "<=":x<=y, ">=":x>=y}[o];
+    return typeof r === "boolean" ? String(r) : d && Number.isInteger(r) ? r.toFixed(1) : String(r);
+  };
+  const ex = e => {
+    const T = []; e.replace(/\s*(\d+\.\d+|\d+|"[^"]*"|[A-Za-z_]\w*|&&|\|\||==|!=|<=|>=|[-+*\/%<>!().,\[\]])/g, (_, t) => T.push(t));
+    let p = 0; const pk = () => T[p], nx = () => T[p++];
+    const args = () => { const a = []; if (pk() !== ")") { a.push(or()); while (pk() === ",") { nx(); a.push(or()); } } nx(); return a; };
+    const bin = (ops, next) => () => { let a = next(); while (ops.includes(pk())) { const o = nx(); let b; try { b = next(); } catch (er) { if ((o === "&&" && a === "false") || (o === "||" && a === "true")) b = a; else throw er; } a = op(o, a, b); } return a; };
+    const prim = () => {
+      const t = nx(); let v;
+      if (t === undefined) throw `Expression incomplète : ${e.trim()}`;
+      if (/^\d/.test(t) || t[0] === '"' || /^(null|true|false)$/.test(t)) v = t;
+      else if (t === "-") v = op("-", "0", prim());
+      else if (t === "!") v = String(prim() !== "true");
+      else if (t === "(") { v = or(); nx(); }
+      else if (t === "new") { const ty = nx();
+        if (pk() === "[") { nx(); const n = +or(); nx(); const f = {}; for (let k = 0; k < n; k++) f[k] = dv(ty); v = mk(ty + "[]", f); }
+        else { nx(); const as = args(), fs = cls[ty]; if (!fs) throw `Classe inconnue : ${ty}. Déclare-la d’abord.`; const f = {}; fs.forEach(([tt, n], k) => f[n] = k < as.length ? as[k] : dv(tt)); v = mk(ty, f); } }
+      else if (pk() === "(") { nx(); v = call(t, args()); }
+      else v = getv(t);
+      while (pk() === "." || pk() === "[") {
+        if (nx() === ".") { const f = nx();
+          if (pk() === "(") { nx(); const as = args();
+            if (f === "equals") v = String(str(v) ? show(v) === show(as[0]) : v === as[0]);
+            else if (f === "length") v = String(show(v).length);
+            else throw `Méthode non gérée ici : ${f}()`; }
+          else { const ob = deref(v, e.trim().split(".")[0]); if (f === "length" && /\[\]$/.test(ob.type)) v = String(Object.keys(ob.f).length); else if (f in ob.f) v = ob.f[f]; else throw `Champ inconnu : ${f}`; } }
+        else { const k = or(); nx(); const ob = deref(v, "le tableau"); chk(ob, k); v = ob.f[k]; }
+      }
+      return v; };
+    const mul = bin(["*", "/", "%"], prim), add = bin(["+", "-"], mul), rel = bin(["<", ">", "<=", ">="], add), eq = bin(["==", "!="], rel), and = bin(["&&"], eq), or = bin(["||"], and);
+    return or(); };
+  const call = (nm, as) => {
+    const d = defs[nm], cl = CL; if (!d) throw `Méthode inconnue : ${nm}`; if (as.length !== d.ps.length) throw `${nm} attend ${d.ps.length} argument(s).`;
+    if (fr.length > 25) throw "StackOverflowError : la méthode s’appelle sans fin (récursion sans condition d’arrêt).";
+    const pre = nm + (fr.length > 1 ? "~" + fr.length : "") + "."; fr.push(pre); d.ps.forEach(([, n], k) => setv(n, as[k]));
+    step(cl, `Appel de ${nm} : les arguments sont copiés dans un nouveau cadre de la Stack (${pre}…).`);
+    let res = "void";
+    try { d.a.forEach(exec); } catch (r) { if (r && typeof r === "object" && "ret" in r) res = r.ret; else throw r; }
+    Object.keys(st).filter(k => k.startsWith(pre)).forEach(k => { delete st[k]; O.push(["d", k]); });
+    fr.pop(); step(CL, `${nm} se termine${res !== "void" ? " et renvoie " + show(res) : ""} : son cadre disparaît de la Stack.`); CL = cl; return res; };
+  const simple = (t, l) => {
+    let m; t = t.trim(); if (!t) return;
+    if (m = t.match(/^System\.out\.print(?:ln)?\((.*)\)$/)) { const v = ex(m[1]); return step(l, `Affichage console : ${show(v)}. La mémoire ne change pas.`); }
+    if (m = t.match(/^return\b\s*(.*)$/)) throw {ret: m[1] ? ex(m[1]) : "void"};
+    if (m = t.match(/^(\w+(?:\[\])?)\s+(\w+)$/)) { setv(m[2], dv(m[1])); return step(l, `${m[2]} est déclarée avec sa valeur par défaut ${dv(m[1])}.`); }
+    if (m = t.match(/^(.+?)(\+\+|--)$/)) t = `${m[1]} = ${m[1]} ${m[2][0]} 1`;
+    else if (m = t.match(/^(.+?)\s*([-+*\/])=\s*(.+)$/)) t = `${m[1]} = ${m[1]} ${m[2]} (${m[3]})`;
+    if (m = t.match(/^(?:(\w+(?:\[\])?)\s+)?(\w+(?:\[\w+\])?(?:\.\w+)?)\s*=\s*(.+)$/)) {
+      const [, ty, lhs, rhs] = m; let v, c, k;
+      if (/^\{/.test(rhs)) { const f = {}; rhs.trim().slice(1, -1).split(",").forEach((x, n) => f[n] = ex(x)); v = mk(ty || "int[]", f); c = `L’initialiseur crée un tableau dans le Heap avec ses valeurs ; ${lhs} reçoit son adresse.`; }
+      else v = ex(rhs);
+      if (m = lhs.match(/^(\w+)\[(\w+)\]$/)) { const ob = deref(getv(m[1]), m[1]); k = ex(m[2]); chk(ob, k); ob.f[k] = v; O.push(["f", ob.id, k, v]); c = `Écrit dans la case ${k} : une case ne contient qu’une adresse ou une valeur simple.`; }
+      else if (m = lhs.match(/^(\w+(?:\[\w+\])?)\.(\w+)$/)) { const ob = deref(ex(m[1]), m[1]); if (!(m[2] in ob.f)) throw `Champ inconnu : ${m[2]}`; ob.f[m[2]] = v; O.push(["f", ob.id, m[2], v]); c = `Suit la flèche de ${m[1]} et modifie le champ ${m[2]} de l’objet pointé.`; }
+      else { setv(lhs, v); c = c || (/^new\s/.test(rhs.trim()) ? `new crée l’objet dans le Heap, puis ${lhs} reçoit son adresse.` : /^#/.test(v) ? `${lhs} reçoit une copie de l’adresse : aucun nouvel objet.` : `${lhs} reçoit la valeur ${show(v)} dans la Stack.`); }
+      return step(l, c); }
+    if (/^\w+\(.*\)$/.test(t)) { ex(t); return step(l, "Appel de méthode terminé."); }
+    throw "Instruction non reconnue (voir la liste à côté du bouton).";
+  };
+  const exec = n => { CL = n.l; const l = n.l;
+    if (n.k === "s") return simple(n.t, l);
+    if (n.k === "c") { cls[n.name] = n.fs; return step(l, `La JVM charge la classe ${n.name} (champs : ${n.fs.map(a => a[1]).join(", ") || "aucun"}). Aucun objet n’existe encore.`); }
+    if (n.k === "d") return step(l, `La méthode ${n.name} est enregistrée : son corps ne s’exécute qu’à l’appel.`);
+    if (n.k === "if") { const v = ex(n.c); step(l, `Condition ${n.c.trim()} : ${v}.`); return (v === "true" ? n.a : n.b).forEach(exec); }
+    if (n.k === "w") { for (let g = 0; ; g++) { CL = l; const v = ex(n.c); step(l, `Condition ${n.c.trim()} : ${v}.`); if (v !== "true") break; if (g > 100) throw "Plus de 100 tours : boucle infinie ?"; n.a.forEach(exec); } return; }
+    if (n.k === "f") { const init = n.n.trim(), dm = init.match(/^int\s+(\w+)/); simple(init, l);
+      for (let g = 0; ; g++) { CL = l; const v = n.c.trim() ? ex(n.c) : "true"; step(l, `Condition ${n.c.trim()} : ${v}.`); if (v !== "true") break; if (g > 100) throw "Plus de 100 tours : boucle infinie ?"; n.a.forEach(exec); CL = l; simple(n.u, l); }
+      if (dm) { const k = P() + dm[1]; delete st[k]; O.push(["d", k]); step(l, `Fin de la boucle : ${dm[1]} n’existe plus.`); } } };
+  const ws = () => { while (i < src.length && /\s/.test(src[i])) { if (src[i] === "\n") line++; i++; } };
+  const block = () => { const L = []; for (;;) { ws(); if (i >= src.length || src[i] === "}") return L; L.push(stmt()); } };
+  const head = (h, body, l) => { let m;
+    if (m = h.match(/^if\s*\((.*)\)$/)) { let eb = []; ws(); if (src.startsWith("else", i)) { i += 4; ws(); if (src[i] === "{") { i++; eb = block(); i++; } else eb = [stmt()]; } return {k:"if", c:m[1], a:body, b:eb, l}; }
+    if (m = h.match(/^while\s*\((.*)\)$/)) return {k:"w", c:m[1], a:body, l};
+    if (m = h.match(/^for\s*\((.*?);(.*?);(.*)\)$/)) return {k:"f", n:m[1], c:m[2], u:m[3], a:body, l};
+    if (m = h.match(/^(?:public\s+|private\s+)?static\s+(\w+(?:\[\])?)\s+(\w+)\s*\((.*)\)$/)) { defs[m[2]] = {ps: m[3].trim() ? m[3].split(",").map(x => x.trim().split(/\s+/)) : [], a: body}; return {k:"d", name:m[2], l}; }
+    throw `Bloc non reconnu : ${h}`; };
+  const stmt = () => { ws(); const l = line; let b = "", d = 0;
+    while (i < src.length) { const ch = src[i];
+      if (ch === '"') { let j = i + 1; while (j < src.length && src[j] !== '"') j++; b += src.slice(i, j + 1); i = j + 1; continue; }
+      if (ch === "}") break;
+      if (ch === "\n") line++;
+      if (ch === "(") d++;
+      if (d === 0 && ch === ";") { i++; return {k:"s", t:b.trim(), l}; }
+      if (d === 0 && ch === "{") {
+        if (/=\s*$/.test(b)) { const j = src.indexOf("}", i); b += src.slice(i, j + 1); i = j + 1; continue; }
+        const h = b.trim(); i++;
+        if (/^class\s/.test(h)) { const j = src.indexOf("}", i), body = src.slice(i, j); line += (body.match(/\n/g) || []).length; i = j + 1;
+          return {k:"c", name:h.split(/\s+/)[1], l, fs: body.split(";").map(x => x.trim().split(/\s+/).filter(w => !/^(private|public|protected|final)$/.test(w))).filter(a => a.length === 2)}; }
+        const body = block(); i++; return head(h, body, l); }
+      b += ch; i++;
+      if (ch === ")" && --d === 0 && /^(for|while|if)\b/.test(b.trim())) { let j = i; while (j < src.length && /\s/.test(src[j])) j++; if (src[j] !== "{") return head(b.trim(), [stmt()], l); }
+    }
+    return {k:"s", t:b.trim(), l}; };
+  const prog = [];
+  try { for (;;) { ws(); if (i >= src.length) break; if (src[i] === "}") { i++; continue; } prog.push(stmt()); } prog.forEach(exec); }
+  catch (e) { out.push([CL, [], "✖ " + (e && typeof e === "object" && "ret" in e ? "return en dehors d’une méthode" : (e && e.message) || e)]); }
   return out;
 }
 /*ENDSIM*/
@@ -619,7 +700,7 @@ const PROG = [
  [2,[["f","1","prime","500.0"]],"De retour dans Manager : la prime est enfin rangée."],
  [3,[["s","m","#1"]],"Seulement maintenant, m reçoit l’adresse de l’objet terminé."]]}
 ];
-const SAMPLE = "class Point { int x; int y; }\nPoint[] t = new Point[3];\nfor (int i = 0; i < 3; i++) t[i] = new Point(i, i * 2);\nt[1].x = t[0].y + 5;\nPoint p = t[2];\nt[3] = p;";
+const SAMPLE = "class Point { int x; int y; }\nstatic int somme(int a, int b) { return a + b; }\nPoint[] t = new Point[3];\nfor (int i = 0; i < 3; i++) {\n  t[i] = new Point(i, somme(i, 2));\n}\nint total = 0;\nfor (int i = 0; i < 3; i++) {\n  if (t[i].y > 2) total += t[i].x;\n}\nSystem.out.println(\"total = \" + total);\nPoint p = t[3];";
 let V = {code:[], steps:[], k:-1, timer:null};
 PROG.forEach((p, i) => $("vsel").add(new Option(p.t, i)));
 $("vsel").add(new Option("Mon code (bac à sable)", PROG.length));
